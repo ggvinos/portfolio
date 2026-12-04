@@ -11,141 +11,120 @@ import {
 import Moon from "@/components/Moon";
 
 /**
- * Segunda metade da viagem da lua: assume o lugar da lua do Sobre (mesmo
- * pixel, mesmo tamanho, mesmo ponto do giro), cresce até virar o fundo da
- * faixa da frase e, no fim dela, encolhe e sai pelo topo. Tudo é função do
- * scroll: rolando de volta, cada fase se desfaz.
+ * Segunda metade da viagem da lua (só em lg+, sem "menos movimento"):
  *
- * Fica numa camada `fixed` com z-index negativo: abaixo de qualquer texto,
- * acima do fundo da página. Seções com fundo opaco (Acorde) a cobrem.
+ * 1. assume o lugar da lua do Sobre no fim da transição (mesmo pixel,
+ *    tamanho e ponto do giro) e fica parada ao lado da bio;
+ * 2. quando a faixa `#principio` (sempre preta) começa a subir, o conteúdo
+ *    do Sobre se apaga (`--lua-travel`) e a lua cresce, escurece e vai para
+ *    a posição final, nascendo de baixo, girando até um ponto fixo;
+ * 3. na chegada ela some daqui e a lua ESTÁTICA da própria faixa
+ *    (`[data-moon-slot]`, mesmo tamanho, posição e giro) assume. Dali em
+ *    diante a lua não se mexe: fica com a faixa e sai junto com ela.
+ *
+ * Camada `fixed` com z-index negativo: abaixo de todo texto e acima do
+ * fundo preto da faixa (que fica em -z-[2]). Tudo é função do scroll, então
+ * rolando de volta cada fase se desfaz.
  */
 
 export type FinaleAnchors = {
+  /** largura útil (sem barra de rolagem) e altura da tela */
   vw: number;
   vh: number;
-  /** centro da lua do Sobre na tela, depois de assentar ao lado da bio */
+  /** centro e diâmetro da lua do Sobre depois de assentar */
   ax: number;
   ay: number;
-  /** diâmetro da lua do Sobre */
   d0: number;
-  /** ponto do giro (backgroundPositionX, em %) da lua do Sobre na passagem */
+  /** ponto do giro (backgroundPositionX, %) da lua do Sobre na passagem */
   spin0: number;
-  /** marcos de scroll (px da página): passagem, partida, chegada, início e fim da saída */
+  /** passagem, partida e chegada (px de scroll da página) */
   sh: number;
   sa: number;
   st: number;
-  se: number;
-  sx: number;
 };
 
-export type FinaleLook = "marca" | "escuro" | "clara";
+/** Giro final, o mesmo da lua estática da faixa. */
+export const FINAL_SPIN = "-300%";
+/** Brilho/contraste da lua na faixa preta (o mesmo filtro da lua estática). */
+const FINAL_B = 0.42;
+const FINAL_C = 1.35;
+export const FINAL_FILTER = `brightness(${FINAL_B}) contrast(${FINAL_C})`;
+/** Tamanho e centro finais, os mesmos que a faixa usa em CSS. */
+export const finalMoon = (vw: number, vh: number) => ({
+  d: Math.min(1.02 * vw, 2 * vh),
+  cx: vw / 2,
+  cy: 0.94 * vh,
+});
 
 const BOX = 520;
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function finaleState(s: number, f: FinaleAnchors, look: FinaleLook = "escuro") {
-  // "escuro": lua do tamanho da largura da tela, nascendo de baixo (referência
-  // dele); nas outras aparências, centralizada e um pouco menor
-  const dark = look === "escuro";
-  const D = dark ? Math.min(1.02 * f.vw, 2 * f.vh) : Math.min(1.25 * f.vh, 0.95 * f.vw);
-  const cxMid = f.vw / 2;
-  const cyMid = dark ? 0.94 * f.vh : f.vh / 2;
-  if (s < f.sh) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, exit: 0, on: false };
-  // acompanha a bio (que é sticky) no mesmo pixel enquanto os cards do Sobre passam
-  if (s <= f.sa) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, exit: 0, on: true };
-  if (s <= f.st) {
-    const t = ease((s - f.sa) / Math.max(1, f.st - f.sa));
-    return {
-      cx: lerp(f.ax, cxMid, t),
-      cy: lerp(f.ay, cyMid, t),
-      d: lerp(f.d0, D, t),
-      travel: t,
-      exit: 0,
-      on: true,
-    };
+export function finaleState(s: number, f: FinaleAnchors) {
+  const end = finalMoon(f.vw, f.vh);
+  if (s < f.sh || s >= f.st) {
+    return { cx: end.cx, cy: end.cy, d: end.d, travel: s >= f.st ? 1 : 0, on: false };
   }
-  if (s <= f.se) return { cx: cxMid, cy: cyMid, d: D, travel: 1, exit: 0, on: true };
-  const t = ease((s - f.se) / Math.max(1, f.sx - f.se));
+  if (s <= f.sa) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, on: true };
+  const t = ease((s - f.sa) / Math.max(1, f.st - f.sa));
   return {
-    cx: cxMid,
-    // escuro: a lua se põe (desce); demais: encolhe e sai pelo topo
-    cy: dark ? lerp(cyMid, cyMid + 0.9 * f.vh, t) : lerp(cyMid, -0.5 * f.vh, t),
-    d: dark ? D : lerp(D, D * 0.3, t),
-    travel: 1,
-    exit: t,
-    on: s <= f.sx,
+    cx: lerp(f.ax, end.cx, t),
+    cy: lerp(f.ay, end.cy, t),
+    d: lerp(f.d0, end.d, t),
+    travel: t,
+    on: true,
   };
 }
 
-/** Opacidade da lua no fundo da frase, por aparência. */
-const HOLD_OPACITY: Record<FinaleLook, number> = { marca: 0.16, escuro: 1, clara: 0.55 };
-
-function darkAt(s: number, f: FinaleAnchors, look: FinaleLook) {
-  if (look !== "escuro") return 0;
-  const st = finaleState(s, f, look);
-  return st.on ? ease(st.travel / 0.6) * (1 - ease((st.exit - 0.5) / 0.5)) : 0;
+function publish(s: number, f: FinaleAnchors) {
+  const root = document.documentElement;
+  // o conteúdo do Sobre se apaga enquanto a lua viaja
+  const travel = s <= f.sa ? 0 : s >= f.st ? 1 : ease((s - f.sa) / Math.max(1, f.st - f.sa));
+  root.style.setProperty("--lua-travel", travel.toFixed(3));
+  // a lua estática da faixa só aparece na chegada
+  root.style.setProperty("--lua-slot", s >= f.st ? "1" : "0");
 }
 
 export default function MoonFinale({
   scrollY,
   anchors,
-  look,
 }: {
   scrollY: MotionValue<number>;
   anchors: FinaleAnchors;
-  look: FinaleLook;
 }) {
   const a = useRef(anchors);
-  const lk = useRef(look);
-  const applyDark = (s: number) => {
-    const v = darkAt(s, a.current, lk.current);
-    const root = document.documentElement;
-    root.style.setProperty("--lua-dark", v.toFixed(3));
-    if (v > 0.5) root.setAttribute("data-lua-dark", "");
-    else root.removeAttribute("data-lua-dark");
-  };
-  // muda de versão quando as medidas mudam, para recalcular sem precisar rolar
   const version = useMotionValue(0);
+
   useEffect(() => {
     a.current = anchors;
-    lk.current = look;
     version.set(version.get() + 1);
-    applyDark(scrollY.get());
-  }, [anchors, look, scrollY, version]);
-
-  const x = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current, lk.current).cx - BOX / 2);
-  const y = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current, lk.current).cy - BOX / 2);
-  const scale = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current, lk.current).d / BOX);
-  const opacity = useTransform([scrollY, version], ([s]: number[]) => {
-    const st = finaleState(s, a.current, lk.current);
-    if (!st.on) return 0;
-    const hold = HOLD_OPACITY[lk.current];
-    const base = lerp(1, hold, st.travel);
-    return base * (1 - ease((st.exit - 0.55) / 0.45));
-  });
-  // giro contínuo: começa onde a lua do Sobre estava e segue mais 140%
-  const progress = useTransform([scrollY, version], ([s]: number[]) => {
-    const f = a.current;
-    return Math.min(1, Math.max(0, (s - f.sh) / Math.max(1, f.sx - f.sh)));
-  });
+    publish(scrollY.get(), anchors);
+  }, [anchors, scrollY, version]);
 
   useEffect(
     () => () => {
-      document.documentElement.style.removeProperty("--lua-dark");
-      document.documentElement.removeAttribute("data-lua-dark");
+      const root = document.documentElement;
+      root.style.removeProperty("--lua-travel");
+      root.style.removeProperty("--lua-slot");
     },
     [],
   );
 
-  // Escurecimento da faixa (só na aparência "escuro"): 0 a 1, ligado ao scroll.
-  useMotionValueEvent(scrollY, "change", (s) => applyDark(s));
+  useMotionValueEvent(scrollY, "change", (s) => publish(s, a.current));
 
+  const x = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cx - BOX / 2);
+  const y = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cy - BOX / 2);
+  const scale = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).d / BOX);
+  const opacity = useTransform([scrollY, version], ([s]: number[]) => (finaleState(s, a.current).on ? 1 : 0));
+  // profundidade: ao se aproximar, a lua escurece e ganha contraste até o tom da faixa preta
   const filter = useTransform([scrollY, version], ([s]: number[]) => {
-    const t = finaleState(s, a.current, lk.current).travel;
-    if (lk.current === "clara") return `brightness(${lerp(1, 1.55, t)}) contrast(${lerp(1, 0.6, t)})`;
-    if (lk.current === "escuro") return `brightness(${lerp(1, 0.46, t)}) contrast(${lerp(1, 1.2, t)})`;
-    return "none";
+    const t = finaleState(s, a.current).travel;
+    return `brightness(${lerp(1, FINAL_B, t)}) contrast(${lerp(1, FINAL_C, t)})`;
+  });
+  // giro contínuo da passagem até a chegada, terminando no giro fixo da faixa
+  const progress = useTransform([scrollY, version], ([s]: number[]) => {
+    const f = a.current;
+    return Math.min(1, Math.max(0, (s - f.sh) / Math.max(1, f.st - f.sh)));
   });
 
   return (
@@ -162,7 +141,7 @@ export default function MoonFinale({
           key={Math.round(anchors.spin0)}
           size={BOX}
           progress={progress}
-          range={[`${anchors.spin0}%`, `${anchors.spin0 - 140}%`]}
+          range={[`${anchors.spin0}%`, FINAL_SPIN]}
         />
       </motion.div>
     </div>

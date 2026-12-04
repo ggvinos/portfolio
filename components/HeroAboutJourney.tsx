@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import Moon from "@/components/Moon";
 import OrbitRings from "@/components/OrbitRings";
-import MoonFinale, { type FinaleAnchors, type FinaleLook } from "@/components/MoonFinale";
+import MoonFinale, { type FinaleAnchors } from "@/components/MoonFinale";
 
 /**
  * Envolve Hero + Sobre e faz a lua viajar entre as duas seções: grande
@@ -218,26 +218,20 @@ export default function HeroAboutJourney({
   // ── Segunda metade: a lua do Sobre passa o bastão para MoonFinale, que
   // cresce até virar o fundo da faixa da frase e sai no fim dela. Só em lg+
   // e sem "menos movimento". Antes do ponto de passagem nada muda aqui.
-  // aparência: "escuro" (referência dele) por padrão; ?lua=marca|clara para comparar.
-  // A MoonFinale só renderiza depois da primeira medição (principioAlturaPx > 0),
-  // então ler a URL aqui não gera divergência de hidratação.
-  const [look] = useState<FinaleLook>(() => {
-    if (typeof window === "undefined") return "escuro";
-    const v = new URLSearchParams(window.location.search).get("lua");
-    return v === "marca" || v === "clara" ? v : "escuro";
-  });
   const finaleOn = !reduced && viewport.w >= 1024 && principioAlturaPx > 0;
   const travelPx = Math.max(1, conteudoAlturaPx - viewport.h);
   const anchors: FinaleAnchors = useMemo(() => {
     // a passagem acontece assim que a lua assenta: dali em diante ela fica
     // parada ao lado da bio (sticky) em vez de subir por cima do texto
     const sh = fimPx + 1;
-    // começa a crescer quando a faixa da frase já ocupa um quarto da tela
+    // começa a crescer quando a faixa preta já ocupa um quarto da tela
     const sa = Math.max(sh + 1, principioTopoPx - 0.75 * viewport.h);
-    const pin = Math.max(1, principioAlturaPx - viewport.h);
     const pAtSh = Math.min(1, Math.max(0, (sh - topoContainerPx) / travelPx));
+    // largura útil (sem barra de rolagem), a mesma que o CSS da faixa usa
+    const vw =
+      typeof document === "undefined" ? viewport.w : document.documentElement.clientWidth;
     return {
-      vw: viewport.w,
+      vw,
       vh: viewport.h,
       ax: centroSobreX,
       ay: centroSobreY,
@@ -246,10 +240,8 @@ export default function HeroAboutJourney({
       sh,
       sa,
       st: Math.max(sa + 1, principioTopoPx),
-      se: principioTopoPx + 0.4 * pin,
-      sx: principioTopoPx + pin,
     };
-  }, [viewport.w, viewport.h, fimPx, principioTopoPx, principioAlturaPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
+  }, [viewport.w, viewport.h, fimPx, principioTopoPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
   const handoff = useRef({ on: finaleOn, sh: anchors.sh });
   useEffect(() => {
     handoff.current = { on: finaleOn, sh: anchors.sh };
@@ -304,7 +296,7 @@ export default function HeroAboutJourney({
         </div>
       </div>
 
-      {finaleOn && <MoonFinale scrollY={scrollY} anchors={anchors} look={look} />}
+      {finaleOn && <MoonFinale scrollY={scrollY} anchors={anchors} />}
 
       <div ref={contentRef} className="relative z-10 col-start-1 row-start-1">
         {children}

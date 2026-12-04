@@ -9,7 +9,8 @@ export default function About() {
 
   return (
     <section id="about" className="py-16 sm:py-24 lg:py-40">
-      <div className="max-w-6xl mx-auto px-6">
+      {/* some enquanto a lua cresce para a faixa da frase (--lua-travel vem da MoonFinale) */}
+      <div className="max-w-6xl mx-auto px-6" style={{ opacity: "calc(1 - min(1, var(--lua-travel, 0) * 2))" }}>
         <div
           ref={ref}
           className={`grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 transition-all duration-700 ease-out ${

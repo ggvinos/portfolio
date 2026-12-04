@@ -248,7 +248,7 @@ test("original moon respects reduced motion and meteor pause is preserved", asyn
   );
 });
 
-test("moon grows into the principle band, darkens it and reverses on the way back", async ({
+test("moon grows into the black principle band, then stays still and leaves with it", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -256,22 +256,31 @@ test("moon grows into the principle band, darkens it and reverses on the way bac
   const band = page.locator("#principio");
   const top = await band.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
   const pin = await band.evaluate((e) => (e as HTMLElement).offsetHeight - window.innerHeight);
-  // segurando a frase: faixa escura, cabeçalho escuro, lua visível atrás do texto
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin * 0.25);
+  const travelling = page.locator("[data-moon-finale] > div");
+  const still = page.locator("[data-moon-slot]");
+  const opacity = (l: typeof still) => l.evaluate((e) => Number(getComputedStyle(e).opacity));
+  // a caminho: a lua viajante aparece e o Sobre se apaga
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top - 300);
+  await expect.poll(() => opacity(travelling)).toBeGreaterThan(0.9);
+  await expect.poll(() => opacity(still)).toBeLessThan(0.1);
+  // na faixa: a lua estática assume, cabeçalho escuro, frase visível
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin * 0.5);
+  await expect.poll(() => opacity(still)).toBeGreaterThan(0.9);
+  await expect.poll(() => opacity(travelling)).toBeLessThan(0.1);
   await expect(page.locator("html")).toHaveAttribute("data-lua-dark", "");
-  const finale = page.locator("[data-moon-finale] > div");
-  await expect.poll(() => finale.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
-  const heading = page.getByText("Qualidade não nasce nos testes.", { exact: true });
-  await expect(heading).toBeVisible();
-  // depois da frase: tudo volta ao claro e a lua some
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin + 50);
+  await expect(page.getByText("Qualidade não nasce nos testes.", { exact: true })).toBeVisible();
+  const before = await still.boundingBox();
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin * 0.8);
+  // estática: não muda de tamanho nem de lugar enquanto a frase está fixa
+  expect(await still.boundingBox()).toEqual(before);
+  // depois: a faixa sai com a lua e o cabeçalho volta ao claro
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin + 900);
   await expect(page.locator("html")).not.toHaveAttribute("data-lua-dark", "");
-  await expect.poll(() => finale.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeLessThan(0.05);
-  // de volta ao Sobre: a lua pequena reaparece ao lado da bio
+  // de volta ao Sobre: tudo desfeito
   await page.evaluate(() => {
     const about = document.getElementById("about")!;
     window.scrollTo({ top: about.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
   });
-  await expect(page.locator("html")).not.toHaveAttribute("data-lua-dark", "");
+  await expect.poll(() => opacity(still)).toBeLessThan(0.1);
   await page.screenshot({ path: "test-results/principle-band-return.png" });
 });

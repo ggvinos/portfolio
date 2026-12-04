@@ -1,23 +1,22 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { useMotionValue } from "motion/react";
 import { useLanguage } from "@/lib/context";
+import Moon from "@/components/Moon";
+import { FINAL_FILTER, FINAL_SPIN } from "@/components/MoonFinale";
 
 /**
- * Princípio de trabalho: a frase inteira, em tipografia editorial. Em lg+ a
- * seção é alta e o texto fica fixo no centro da tela enquanto a lua
- * (MoonFinale) cresce atrás dele, vira o fundo e sai pelo topo. A seção é
- * transparente de propósito: a lua vive numa camada abaixo do texto.
+ * Princípio de trabalho, numa faixa SEMPRE preta. A lua desta faixa é
+ * estática: em lg+ ela só aparece quando a MoonFinale chega (`--lua-slot`),
+ * no mesmo tamanho, posição e giro; dali em diante não se mexe e sai junto
+ * com a faixa. Abaixo de lg (ou com "menos movimento") ela já está aqui.
  *
- * `--lua-dark` (0 a 1) vem da MoonFinale na aparência "escuro": escurece o
- * fundo da faixa e clareia o texto junto com o scroll. Em 0 as cores são as
- * mesmas do resto do site.
+ * Em lg+ a faixa é alta e o bloco é sticky: a frase fica no centro enquanto
+ * o usuário lê, e depois tudo rola embora com a página.
  */
-const ink =
-  "rgb(calc(13 + 242 * var(--lua-dark, 0)) calc(13 + 242 * var(--lua-dark, 0)) calc(13 + 242 * var(--lua-dark, 0)))";
-const muted =
-  "rgb(calc(89 + 121 * var(--lua-dark, 0)) calc(89 + 121 * var(--lua-dark, 0)) calc(89 + 121 * var(--lua-dark, 0)))";
 
-// estrelas fixas (posições determinísticas, sem Math.random no render)
+// estrelas fixas (posições determinísticas, arredondadas para hidratar igual)
 const STARS = Array.from({ length: 70 }, (_, i) => {
   const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
   const q = (v: number) => Math.round(v * 100) / 100;
@@ -33,70 +32,107 @@ function Cross({ className }: { className: string }) {
   );
 }
 
+/** Cabeçalho escuro enquanto a faixa preta está sob ele. */
+function useDarkHeader(section: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const el = section.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const under = r.top <= 64 && r.bottom > 64;
+      document.documentElement.toggleAttribute("data-lua-dark", under);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      document.documentElement.removeAttribute("data-lua-dark");
+    };
+  }, [section]);
+}
+
 export default function Manifesto() {
   const { t, lang } = useLanguage();
   const [lead, ...rest] = t.hero.tagline.split(". ");
+  const ref = useRef<HTMLElement>(null);
+  useDarkHeader(ref);
+  const still = useMotionValue(0);
+  // a Moon trabalha em px: mede o espaço da lua e repassa o diâmetro
+  const slot = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(0);
+  useEffect(() => {
+    const el = slot.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSize(Math.round(el.offsetWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <section
+      ref={ref}
       id="principio"
       aria-label={lang === "en" ? "Principle" : "Princípio"}
-      className="relative py-24 sm:py-32 lg:min-h-[240vh] lg:py-0"
+      className="relative text-white lg:min-h-[220vh]"
     >
-      {/* fundo escuro da aparência "escuro"; fica abaixo da lua (-z-[2] < -z-[1]) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-[2] bg-[#0d0d0d]"
-        style={{ opacity: "var(--lua-dark, 0)" }}
-      />
-      <div className="relative lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:items-center lg:justify-center">
-        {/* elementos do céu: só aparecem quando a faixa escurece */}
+      {/* fundo preto abaixo da lua viajante (-z-[2] < -z-[1]) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-black" />
+
+      <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden py-24 lg:sticky lg:top-0 lg:h-screen lg:py-0">
+        {/* lua estática da faixa: mesmo tamanho e centro que a MoonFinale usa na chegada */}
         <div
+          ref={slot}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden lg:block"
-          style={{ opacity: "var(--lua-dark, 0)", color: "rgba(255,255,255,0.45)" }}
+          data-moon-slot
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{
+            top: "94%",
+            width: "min(102%, 200vh)",
+            aspectRatio: "1",
+            opacity: "var(--lua-slot, 1)",
+            filter: FINAL_FILTER,
+          }}
         >
+          {size > 0 && <Moon size={size} progress={still} range={[FINAL_SPIN, FINAL_SPIN]} />}
+        </div>
+
+        {/* céu: estrelas, cruzes e "scroll" */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ color: "rgba(255,255,255,0.45)" }}>
           <svg className="absolute inset-0 h-full w-full" focusable="false">
             {STARS.map((st, i) => (
               <circle key={i} cx={`${st.x}%`} cy={`${st.y}%`} r={st.s} fill="#fff" opacity={st.o} />
             ))}
           </svg>
-          <Cross className="left-[15%] top-[61%]" />
-          <Cross className="right-[8%] top-[61%]" />
-          <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 pb-0">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em]" style={{ color: "rgba(255,255,255,0.55)" }}>
-              scroll
-            </span>
+          <Cross className="left-[15%] top-[61%] hidden lg:block" />
+          <Cross className="right-[8%] top-[61%] hidden lg:block" />
+          <div className="absolute bottom-0 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 lg:flex">
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/55">scroll</span>
             <span className="h-14 w-px bg-white/40" />
           </div>
         </div>
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-10 h-14 w-px opacity-30"
-          style={{ background: `linear-gradient(to bottom, transparent, ${ink})` }}
-        />
-        <div className="mx-auto max-w-5xl px-6 text-center">
-          <p
-            className="mb-8 flex items-center justify-center gap-4 font-mono text-xs uppercase tracking-[0.3em]"
-            style={{ color: muted }}
-          >
-            <span aria-hidden="true" className="h-px w-10 opacity-25" style={{ background: ink }} />
+
+        <div aria-hidden="true" className="relative mx-auto mb-10 h-14 w-px bg-gradient-to-b from-transparent to-white/40" />
+        <div className="relative mx-auto max-w-5xl px-6 text-center">
+          <p className="mb-8 flex items-center justify-center gap-4 font-mono text-xs uppercase tracking-[0.3em] text-white/70">
+            <span aria-hidden="true" className="h-px w-10 bg-white/30" />
             // {lang === "en" ? "principle" : "princípio"}
-            <span aria-hidden="true" className="h-px w-10 opacity-25" style={{ background: ink }} />
+            <span aria-hidden="true" className="h-px w-10 bg-white/30" />
           </p>
           <p
-            className="text-balance font-bold leading-[1.02] tracking-tight"
-            style={{
-              color: ink,
-              fontSize: "clamp(2.1rem, 6.4vw, 4.9rem)",
-              textShadow: "0 0 32px rgba(0,0,0, calc(0.7 * var(--lua-dark, 0)))",
-            }}
+            className="text-balance font-bold leading-[1.02] tracking-tight text-white"
+            style={{ fontSize: "clamp(2.1rem, 6.4vw, 4.9rem)", textShadow: "0 0 32px rgba(0,0,0,0.7)" }}
           >
             {lead.replace(/\.$/, "")}.
           </p>
-          <p
-            className="mx-auto mt-8 max-w-2xl text-pretty text-lg leading-relaxed sm:text-xl"
-            style={{ color: muted }}
-          >
+          <p className="mx-auto mt-8 max-w-2xl text-pretty text-lg leading-relaxed text-white/75 sm:text-xl">
             {rest.join(". ")}
           </p>
         </div>
