@@ -1,0 +1,7 @@
+Imagens da Lua: NASA Scientific Visualization Studio / Goddard Space Flight Center,
+renderizadas a partir de dados do Lunar Reconnaissance Orbiter (LRO).
+Fonte: NASA Image and Video Library (images.nasa.gov)
+  moon-left.webp   <- GSFC_20171208_Archive_e001862 (Waxing Gibbous)
+  moon-right.webp  <- GSFC_20171208_Archive_e001859 (Third Quarter)
+Uso permitido; a NASA nao endossa este site. Recortadas em disco, convertidas para
+escala de cinza e exportadas em WebP com transparencia.

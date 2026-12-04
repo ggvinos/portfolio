@@ -1,64 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import { useParallax } from "@/hooks/useScrollFx";
+import OrbitRings from "@/components/OrbitRings";
+import TechMarks from "@/components/TechMarks";
 
 /**
- * Decoração do Hero: uma esfera lisa desfocada ao fundo (dá profundidade),
- * anéis de órbita, meteoros e sparkles. Tudo em cinza puro (nenhum valor
- * com R≠G≠B). A lua ligada ao scroll vive em HeroAboutJourney.
+ * Decoração do Hero: a lua do canto superior direito (foto real da NASA,
+ * asset independente), órbitas e marcas técnicas em SVG, meteoros e
+ * sparkles. A lua inferior esquerda ligada ao scroll vive em
+ * HeroAboutJourney; abaixo de lg ela é substituída por uma versão estática
+ * aqui. Tudo em cinza puro.
  */
-
-/** Base da esfera lisa (BlurOrb): luz vindo de cima-esquerda. */
-const ESFERA_BASE = `
-  radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85) 0%, transparent 34%),
-  radial-gradient(circle at 70% 74%, rgba(0,0,0,0.16) 0%, transparent 30%),
-  linear-gradient(135deg, #eaeaea 0%, #b5b5b5 42%, #707070 76%, #383838 100%)
-`;
-
-/** Esfera lisa desfocada: dá profundidade sem competir com a lua. */
-function BlurOrb({
-  size,
-  style,
-}: {
-  size: number;
-  style?: React.CSSProperties;
-}) {
-  const drift = useParallax<HTMLDivElement>(0.05);
-  return (
-    <div
-      ref={drift}
-      aria-hidden="true"
-      className="absolute rounded-full will-change-transform"
-      style={{
-        width: size,
-        height: size,
-        background: ESFERA_BASE,
-        boxShadow:
-          "inset -14px -14px 46px rgba(0,0,0,0.4), 0 0 70px rgba(0,0,0,0.04)",
-        filter: "blur(6px)",
-        opacity: 0.85,
-        ...style,
-      }}
-    />
-  );
-}
-
-function OrbitRing({
-  size,
-  style,
-}: {
-  size: number;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className="absolute rounded-full border border-black/[0.07]"
-      style={{ width: size, height: size, ...style }}
-    />
-  );
-}
 
 function Meteor({
   x,
@@ -141,6 +95,63 @@ function Sparkle({
   );
 }
 
+/** Lua superior direita: parcialmente fora da tela, deriva devagar com o scroll. */
+function MoonTopRight() {
+  const drift = useParallax<HTMLDivElement>(0.04);
+  return (
+    <div
+      ref={drift}
+      aria-hidden="true"
+      className="absolute hidden md:block will-change-transform"
+      style={{
+        top: "-8%",
+        right: "-10%",
+        width: "clamp(250px, 27vw, 470px)",
+        aspectRatio: "1",
+      }}
+    >
+      <OrbitRings variant="right" />
+      <Image
+        src="/space/moon-right.webp"
+        alt=""
+        fill
+        sizes="(min-width: 768px) 27vw, 1px"
+        className="select-none object-contain"
+        priority
+      />
+    </div>
+  );
+}
+
+/** Lua inferior esquerda para telas sem a versão do scroll (abaixo de lg). */
+function MoonBottomLeft() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute lg:hidden"
+      style={
+        {
+          "--s": "clamp(210px, 58vw, 400px)",
+          // só ~38% da lua fica visível, para nunca encostar no marquee
+          bottom: "calc(var(--s) * -0.64)",
+          left: "calc(var(--s) * -0.5)",
+          width: "var(--s)",
+          aspectRatio: "1",
+        } as React.CSSProperties
+      }
+    >
+      <OrbitRings variant="left" />
+      <Image
+        src="/space/moon-left.webp"
+        alt=""
+        fill
+        sizes="(max-width: 1023px) 64vw, 1px"
+        className="select-none object-contain"
+      />
+    </div>
+  );
+}
+
 export default function HeroAtmosphere() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -168,9 +179,9 @@ export default function HeroAtmosphere() {
       aria-hidden="true"
       className="absolute inset-0 z-0 overflow-hidden"
     >
-      {/* esfera lisa desfocada: menor, ao fundo, da profundidade */}
-      <BlurOrb size={200} style={{ top: "8%", right: "-4%" }} />
-      <OrbitRing size={320} style={{ top: "-2%", right: "-9%" }} />
+      <MoonTopRight />
+      <MoonBottomLeft />
+      <TechMarks />
 
       {/* meteoros: quase verticais (60-72deg da horizontal), caem, nao "voam de lado" */}
       <Meteor x="28%" y="12%" length={80} angle={68} delay={0} duration={6} />

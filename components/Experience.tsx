@@ -10,9 +10,10 @@ export default function Experience() {
   const { t, lang } = useLanguage();
   const [refExp, inViewExp] = useInView();
   const [refAch, inViewAch] = useInView();
+  // O primeiro cargo (o atual) já abre aberto.
   // Set em vez de indice unico: abrir um cargo nao fecha os outros que o
   // usuario ja tinha aberto pra comparar.
-  const [abertos, setAbertos] = useState<Set<number>>(new Set());
+  const [abertos, setAbertos] = useState<Set<number>>(new Set([0]));
 
   const alternar = (i: number) => {
     setAbertos((prev) => {

@@ -4,7 +4,8 @@ import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
-import Moon from "@/components/Moon";
+import MoonPhoto from "@/components/MoonPhoto";
+import OrbitRings from "@/components/OrbitRings";
 
 /**
  * Envolve Hero + Sobre e faz a lua viajar entre as duas seções: grande
@@ -238,11 +239,8 @@ export default function HeroAboutJourney({
               animate={podeAparecer || reduced ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: reduced ? 0 : 1.1, ease: "easeOut" }}
             >
-              <div
-                className="absolute rounded-full border border-black/[0.07]"
-                style={{ width: 660, height: 660, top: -70, left: -70 }}
-              />
-              <Moon size={520} progress={scrollYProgress} />
+              <OrbitRings variant="left" className="pointer-events-none" />
+              <MoonPhoto size={520} progress={scrollYProgress} />
             </motion.div>
           </motion.div>
         </div>

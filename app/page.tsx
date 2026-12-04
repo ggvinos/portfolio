@@ -3,6 +3,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 import HeroAboutJourney from "@/components/HeroAboutJourney";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
+import Manifesto from "@/components/Manifesto";
 import AcordeShowcase from "@/components/AcordeShowcase";
 import Projects from "@/components/Projects";
 import Experience from "@/components/Experience";
@@ -22,6 +23,7 @@ export default function Home() {
           <Hero />
           <About />
         </HeroAboutJourney>
+        <Manifesto />
         <AcordeShowcase />
         <Projects />
         <Experience />

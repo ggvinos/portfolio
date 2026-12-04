@@ -6,10 +6,10 @@ import HeroAtmosphere from "@/components/HeroAtmosphere";
 import { useScrollRecede } from "@/hooks/useScrollFx";
 
 const TOOLS = [
-  "Cypress", "Playwright", "Postman", "Appium", "JMeter", "pytest",
-  "Python", "JavaScript", "TypeScript", "Pandas", "Streamlit", "Plotly",
-  "GitHub Actions", "Jira", "Claude API", "Figma", "React", "Next.js",
-  "Tailwind", "Git", "Vercel", "REST API", "JSON Schema", "JWT", "SQL",
+  "Cypress", "Playwright", "Postman", "Appium", "pytest", "k6",
+  "Python", "JavaScript", "TypeScript", "SQL", "Git", "GitLab CI",
+  "GitHub Actions", "Docker", "Jira", "Figma", "React", "Next.js",
+  "Tailwind", "Vercel", "REST API", "JSON Schema", "JWT", "Claude API",
 ];
 
 const doubled = [...TOOLS, ...TOOLS];
@@ -72,10 +72,12 @@ export default function Hero() {
         className="relative z-[3] w-full max-w-6xl mx-auto px-6 min-w-0 flex flex-col items-center text-center py-24 will-change-transform"
       >
         <p
-          className="font-mono text-xs text-muted mb-6 tracking-[0.3em] uppercase animate-fade-in"
+          className="mb-6 flex items-center gap-4 font-mono text-xs uppercase tracking-[0.3em] text-muted animate-fade-in"
           style={fadeIn(T.label)}
         >
+          <span aria-hidden="true" className="hidden h-px w-10 bg-[var(--text)]/25 sm:block lg:w-16" />
           {t.hero.label}
+          <span aria-hidden="true" className="hidden h-px w-10 bg-[var(--text)]/25 sm:block lg:w-16" />
         </p>
 
         <h1
@@ -98,51 +100,56 @@ export default function Hero() {
         </p>
 
         <p
-          className="mt-5 max-w-2xl animate-fade-in"
+          className="mt-7 flex flex-col items-center gap-3 animate-fade-in"
           style={fadeIn(T.tagline)}
         >
-          <span className="block text-balance text-2xl font-semibold leading-snug text-primary sm:text-4xl">
-            {t.hero.tagline.split(". ")[0]}.
-          </span>
-          <span className="mt-3 block text-pretty text-base leading-relaxed text-muted sm:text-lg">
-            {t.hero.tagline.split(". ").slice(1).join(". ")}
+          <span aria-hidden="true" className="h-px w-10 bg-[var(--text)]/60" />
+          <span className="text-balance text-lg font-medium tracking-tight text-primary sm:text-xl">
+            {t.hero.tagline.split(". ")[0].replace(/\.$/, "")}.
           </span>
         </p>
-
-        {/* marquee */}
-        {/* w-screen PRECISA vir com -mx-6. Sozinho ele mede 100vw dentro de
-            um container com px-6, entao o min-content do container vira
-            100vw+48px e a pagina ganha 48px de scroll horizontal (medido num
-            320px). O -mx-6 come o padding e zera a sobra.
-            Trocar o w-screen por largura relativa nao funciona: tanto
-            `self-stretch` quanto `w-[calc(100%+3rem)]` esticam pro max-w-6xl
-            (1152px) mesmo num container de 375, porque a porcentagem do item
-            flex resolve contra o tamanho intrinseco, nao contra os 375. */}
-        <div
-          aria-hidden="true" className="relative mt-10 -mx-6 w-screen overflow-hidden animate-fade-in"
-          style={fadeIn(T.marquee)}
-        >
-          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10"
-            style={{ background: "linear-gradient(to right, var(--bg), transparent)" }} />
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 z-10"
-            style={{ background: "linear-gradient(to left, var(--bg), transparent)" }} />
-          <div className="flex gap-3 w-max py-1 animate-marquee">
-            {doubled.map((tool, i) => (
-              <span key={i} className="font-mono text-[11px] text-muted border border-[var(--border)] px-3 py-1.5 whitespace-nowrap hover:text-[var(--text)] hover:border-[var(--text)] transition-colors duration-150">
-                {tool}
-              </span>
-            ))}
-          </div>
-        </div>
 
         {/* CTAs */}
         <div className="mt-8 flex flex-wrap justify-center gap-3 animate-fade-in" style={fadeIn(T.ctas)}>
           <a href="#projects" className="px-6 py-3 bg-[var(--text)] text-[var(--bg)] text-sm font-medium hover:opacity-85 transition-opacity">
             {t.hero.cta_primary}
           </a>
-          <a href="/cv-vinicios-ferreira.pdf" className="px-6 py-3 border border-[var(--border)] text-muted text-sm font-medium hover:border-[var(--text)] hover:text-[var(--text)] transition-colors">
+          <a
+            href="/cv-vinicios-ferreira.pdf"
+            download="Vinicios-Ferreira-CV.pdf"
+            className="inline-flex items-center gap-2 px-6 py-3 border border-[var(--border)] text-muted text-sm font-medium hover:border-[var(--text)] hover:text-[var(--text)] transition-colors"
+          >
             {t.contact.cv_label}
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 2v8m0 0L4.75 6.75M8 10l3.25-3.25M2.5 13.5h11" />
+            </svg>
           </a>
+        </div>
+
+        {/* marquee: confinado entre as luas (ver .hero-marquee em globals.css).
+            No celular ocupa a largura do container, sem sair para os lados. */}
+        <div
+          aria-hidden="true"
+          className="relative mt-10 w-full min-w-0 animate-fade-in"
+          style={fadeIn(T.marquee)}
+        >
+          <div className="hero-marquee relative px-3">
+            {/* colchetes nas pontas, como na referência */}
+            <span className="absolute left-0 top-0 bottom-0 w-1.5 border-y border-l border-[var(--text)]/30" />
+            <span className="absolute right-0 top-0 bottom-0 w-1.5 border-y border-r border-[var(--text)]/30" />
+            {/* A faixa de chips vai em posição absoluta dentro de uma caixa de altura
+                fixa: assim ela não entra no cálculo de largura intrínseca do grid
+                (HeroAboutJourney), que senão cresce até 1152px e estoura o celular. */}
+            <div className="hero-marquee-track relative h-10 overflow-hidden">
+              <div className="absolute left-0 top-0 flex gap-3 w-max py-1 animate-marquee">
+                {doubled.map((tool, i) => (
+                  <span key={i} className="font-mono text-[11px] text-muted border border-[var(--border)] px-3 py-1.5 whitespace-nowrap hover:text-[var(--text)] hover:border-[var(--text)] transition-colors duration-150">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -172,9 +179,9 @@ export default function Hero() {
         className="hidden sm:block absolute bottom-10 right-6 z-[3] text-right animate-fade-in"
         style={fadeIn(T.corners)}
       >
-        <p className="font-mono text-[11px] text-muted leading-tight">{t.hero.coordinates.lat}</p>
-        <p className="font-mono text-[11px] text-muted leading-tight">{t.hero.coordinates.lng}</p>
-        <p className="font-mono text-[11px] text-muted leading-tight">{t.hero.coordinates.route}</p>
+        <p className="font-mono text-[11px] text-muted leading-tight">BR - 48.8° W</p>
+        <p className="font-mono text-[11px] text-muted leading-tight">SC - 27.6° S</p>
+        <div className="ml-auto mt-2 h-px w-10 bg-[var(--text)]/60" />
       </div>
     </section>
   );

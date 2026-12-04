@@ -257,3 +257,25 @@ summary {
   opacity: .085;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.6' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
 }
+
+/* ── Hero: marquee confinado ── */
+/* O marquee nunca passa por cima da lua grande: em lg+ ele começa depois da
+   borda direita do círculo (estimada na altura do marquee) e termina no
+   container. Abaixo de lg a lua fica no canto de baixo, fora do caminho. */
+.hero-marquee {
+  --hero-ml: 0px;
+  margin-left: var(--hero-ml);
+  width: calc(100% - var(--hero-ml));
+}
+.hero-marquee-track {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+@media (min-width: 1024px) {
+  .hero-marquee {
+    --hero-ml: max(
+      0px,
+      calc(492px - 10vw - (100vw - min(1152px, 100vw)) / 2 - 24px)
+    );
+  }
+}
