@@ -259,7 +259,7 @@ export const translations = {
         title: "Education",
         result: "B.Sc. Software Engineering",
         description:
-          "Centro Universitário UNICEPLAC, Brasília/DF (Jan 2020 – Jun 2024). Emphasis on software development and UX design. Final project applied in an academic startup.",
+          "Centro Universitário UNICEPLAC, Brasília/DF (Jan 2020 – Jun 2025). Emphasis on software development and UX design. Final project applied in an academic startup.",
       },
       {
         title: "HDI Support Center Analyst",
@@ -522,7 +522,7 @@ export const translations = {
     education: {
       degree: "Bachelor of Software Engineering",
       institution: "Centro Universitário UNICEPLAC",
-      period: "Jan 2020 – Jun 2024",
+      period: "Jan 2020 – Jun 2025",
       location: "Brasília/DF",
       description:
         "Emphasis on software development, UX design and systems architecture. Final applied project in an academic startup, combining front-end development, infrastructure and quality assurance.",
@@ -808,7 +808,7 @@ export const translations = {
         title: "Formação",
         result: "Bacharelado em Eng. de Software",
         description:
-          "Centro Universitário UNICEPLAC, Brasília/DF (jan/2020 – jun/2024). Ênfase em desenvolvimento de software e UX design. Projeto de conclusão aplicado em startup acadêmica.",
+          "Centro Universitário UNICEPLAC, Brasília/DF (jan/2020 – jun/2025). Ênfase em desenvolvimento de software e UX design. Projeto de conclusão aplicado em startup acadêmica.",
       },
       {
         title: "HDI Support Center Analyst",
@@ -1068,7 +1068,7 @@ export const translations = {
     education: {
       degree: "Bacharelado em Engenharia de Software",
       institution: "Centro Universitário UNICEPLAC",
-      period: "Jan 2020 – Jun 2024",
+      period: "Jan 2020 – Jun 2025",
       location: "Brasília/DF",
       description:
         "Ênfase em desenvolvimento de software, UX design e arquitetura de sistemas. Projeto de conclusão aplicado em startup acadêmica, combinando desenvolvimento front-end, infraestrutura e garantia de qualidade.",
