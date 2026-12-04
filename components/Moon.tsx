@@ -28,10 +28,13 @@ export default function Moon({
   size,
   progress,
   style,
+  range = ["0%", "-140%"],
 }: {
   size: number;
   progress: MotionValue<number>;
   style?: React.CSSProperties;
+  /** Faixa do giro da textura. O padrão é a coreografia original. */
+  range?: [string, string];
 }) {
   // a textura e um mapa 2:1 pensado pra enrolar numa esfera — deslizando
   // horizontalmente com repeat-x, o ponto onde ela "junta" nas bordas nao
@@ -42,7 +45,7 @@ export default function Moon({
   const backgroundPositionXRaw = useTransform(
     progress,
     [0, 1],
-    reduced ? ["0%", "0%"] : ["0%", "-140%"],
+    reduced ? [range[0], range[0]] : range,
   );
   const backgroundPositionX = useSpring(backgroundPositionXRaw, {
     stiffness: 60,

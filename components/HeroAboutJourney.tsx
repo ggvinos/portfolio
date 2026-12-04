@@ -2,10 +2,11 @@
 
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import Moon from "@/components/Moon";
 import OrbitRings from "@/components/OrbitRings";
+import MoonFinale, { type FinaleAnchors, type FinaleLook } from "@/components/MoonFinale";
 
 /**
  * Envolve Hero + Sobre e faz a lua viajar entre as duas seções: grande
@@ -82,8 +83,12 @@ export default function HeroAboutJourney({
     topoContainerPx: 0,
     bioAlturaPx: 260,
     bioTopoPaginaPx: 1060,
+    principioTopoPx: 0,
+    principioAlturaPx: 0,
   });
   const {
+    principioTopoPx,
+    principioAlturaPx,
     heroAlturaPx,
     conteudoAlturaPx,
     topoContainerPx,
@@ -113,6 +118,7 @@ export default function HeroAboutJourney({
       const about = container.querySelector<HTMLElement>("#about");
       const bio = container.querySelector<HTMLElement>("[data-bio-col]");
       if (!hero || !bio || !about) return;
+      const principio = document.getElementById("principio");
       const scroll = window.scrollY;
       const next = {
         w: window.innerWidth,
@@ -126,6 +132,10 @@ export default function HeroAboutJourney({
           about.getBoundingClientRect().top +
           scroll +
           parseFloat(getComputedStyle(about).paddingTop),
+        principioTopoPx: principio
+          ? principio.getBoundingClientRect().top + scroll
+          : 0,
+        principioAlturaPx: principio ? principio.offsetHeight : 0,
       };
       setLayout((previous) =>
         Object.keys(next).every(
@@ -147,6 +157,8 @@ export default function HeroAboutJourney({
       observer.observe(contentRef.current);
       const bio = contentRef.current.querySelector("[data-bio-col]");
       if (bio) observer.observe(bio);
+      const principio = document.getElementById("principio");
+      if (principio) observer.observe(principio);
     }
     document.fonts.ready.then(schedule);
     return () => {
@@ -203,6 +215,51 @@ export default function HeroAboutJourney({
   const ySobeComPagina = ySobrePct - (subidaPx / BOX) * 100;
   const fimSubidaPx = Math.max(fimPx + 1, soltaPx);
 
+  // ── Segunda metade: a lua do Sobre passa o bastão para MoonFinale, que
+  // cresce até virar o fundo da faixa da frase e sai no fim dela. Só em lg+
+  // e sem "menos movimento". Antes do ponto de passagem nada muda aqui.
+  // aparência: "escuro" (referência dele) por padrão; ?lua=marca|clara para comparar.
+  // A MoonFinale só renderiza depois da primeira medição (principioAlturaPx > 0),
+  // então ler a URL aqui não gera divergência de hidratação.
+  const [look] = useState<FinaleLook>(() => {
+    if (typeof window === "undefined") return "escuro";
+    const v = new URLSearchParams(window.location.search).get("lua");
+    return v === "marca" || v === "clara" ? v : "escuro";
+  });
+  const finaleOn = !reduced && viewport.w >= 1024 && principioAlturaPx > 0;
+  const travelPx = Math.max(1, conteudoAlturaPx - viewport.h);
+  const anchors: FinaleAnchors = useMemo(() => {
+    // a passagem acontece assim que a lua assenta: dali em diante ela fica
+    // parada ao lado da bio (sticky) em vez de subir por cima do texto
+    const sh = fimPx + 1;
+    // começa a crescer quando a faixa da frase já ocupa um quarto da tela
+    const sa = Math.max(sh + 1, principioTopoPx - 0.75 * viewport.h);
+    const pin = Math.max(1, principioAlturaPx - viewport.h);
+    const pAtSh = Math.min(1, Math.max(0, (sh - topoContainerPx) / travelPx));
+    return {
+      vw: viewport.w,
+      vh: viewport.h,
+      ax: centroSobreX,
+      ay: centroSobreY,
+      d0: BOX * ESCALA_SOBRE,
+      spin0: -140 * pAtSh,
+      sh,
+      sa,
+      st: Math.max(sa + 1, principioTopoPx),
+      se: principioTopoPx + 0.4 * pin,
+      sx: principioTopoPx + pin,
+    };
+  }, [viewport.w, viewport.h, fimPx, principioTopoPx, principioAlturaPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
+  const handoff = useRef({ on: finaleOn, sh: anchors.sh });
+  useEffect(() => {
+    handoff.current = { on: finaleOn, sh: anchors.sh };
+    scrollY.set(window.scrollY);
+  }, [finaleOn, anchors.sh, scrollY]);
+  // a lua do Sobre some no exato ponto em que a MoonFinale aparece
+  const moonOpacity = useTransform(scrollY, (sc) =>
+    handoff.current.on && sc >= handoff.current.sh ? 0 : 1,
+  );
+
   const scale = useTransform(scrollY, [comecaPx, fimPx], [1, ESCALA_SOBRE]);
   const x = useTransform(scrollY, [comecaPx, fimPx], ["0%", `${xSobrePct}%`]);
   const y = useTransform(
@@ -228,6 +285,7 @@ export default function HeroAboutJourney({
               bottom: "-20%",
               left: "-10%",
               scale: reduced ? 1 : scale,
+              opacity: moonOpacity,
               x: reduced ? "0%" : x,
               y: reduced ? "0%" : y,
             }}
@@ -245,6 +303,8 @@ export default function HeroAboutJourney({
           </motion.div>
         </div>
       </div>
+
+      {finaleOn && <MoonFinale scrollY={scrollY} anchors={anchors} look={look} />}
 
       <div ref={contentRef} className="relative z-10 col-start-1 row-start-1">
         {children}

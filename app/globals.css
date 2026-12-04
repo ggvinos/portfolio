@@ -269,3 +269,19 @@ summary {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
 }
+
+/* Faixa "princípio" no escuro: o cabeçalho acompanha (MoonFinale liga o atributo) */
+header {
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+}
+html[data-lua-dark] header {
+  background-color: rgba(10, 10, 10, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f2f2f2;
+}
+html[data-lua-dark] header a,
+html[data-lua-dark] header button,
+html[data-lua-dark] header .text-muted {
+  color: #e6e6e6 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}

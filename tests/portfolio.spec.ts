@@ -139,8 +139,8 @@ for (const width of [1024, 1440]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const surface = page.locator("[data-moon-surface]");
-    const texture = page.locator("[data-moon-texture]");
+    const surface = page.locator("[data-scroll-moon] [data-moon-surface]");
+    const texture = page.locator("[data-scroll-moon] [data-moon-texture]");
     await expect
       .poll(() =>
         page
@@ -219,7 +219,7 @@ test("original moon respects reduced motion and meteor pause is preserved", asyn
   await expect
     .poll(() =>
       page
-        .locator("[data-moon-texture]")
+        .locator("[data-scroll-moon] [data-moon-texture]")
         .evaluate((e) => getComputedStyle(e).backgroundPositionX),
     )
     .toBe("0%");
@@ -227,7 +227,7 @@ test("original moon respects reduced motion and meteor pause is preserved", asyn
   await expect
     .poll(() =>
       page
-        .locator("[data-moon-texture]")
+        .locator("[data-scroll-moon] [data-moon-texture]")
         .evaluate((e) => getComputedStyle(e).backgroundPositionX),
     )
     .toBe("0%");
@@ -235,7 +235,7 @@ test("original moon respects reduced motion and meteor pause is preserved", asyn
   await expect
     .poll(() =>
       page
-        .locator("[data-moon-texture]")
+        .locator("[data-scroll-moon] [data-moon-texture]")
         .evaluate((e) => parseFloat(getComputedStyle(e).backgroundPositionX)),
     )
     .toBeLessThan(-1);
@@ -246,4 +246,32 @@ test("original moon respects reduced motion and meteor pause is preserved", asyn
     "data-motion-running",
     "false",
   );
+});
+
+test("moon grows into the principle band, darkens it and reverses on the way back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const band = page.locator("#principio");
+  const top = await band.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  const pin = await band.evaluate((e) => (e as HTMLElement).offsetHeight - window.innerHeight);
+  // segurando a frase: faixa escura, cabeçalho escuro, lua visível atrás do texto
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin * 0.25);
+  await expect(page.locator("html")).toHaveAttribute("data-lua-dark", "");
+  const finale = page.locator("[data-moon-finale] > div");
+  await expect.poll(() => finale.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
+  const heading = page.getByText("Qualidade não nasce nos testes.", { exact: true });
+  await expect(heading).toBeVisible();
+  // depois da frase: tudo volta ao claro e a lua some
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + pin + 50);
+  await expect(page.locator("html")).not.toHaveAttribute("data-lua-dark", "");
+  await expect.poll(() => finale.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeLessThan(0.05);
+  // de volta ao Sobre: a lua pequena reaparece ao lado da bio
+  await page.evaluate(() => {
+    const about = document.getElementById("about")!;
+    window.scrollTo({ top: about.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+  });
+  await expect(page.locator("html")).not.toHaveAttribute("data-lua-dark", "");
+  await page.screenshot({ path: "test-results/principle-band-return.png" });
 });
