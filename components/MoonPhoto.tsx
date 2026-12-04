@@ -7,8 +7,9 @@ import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 /**
  * Lua inferior esquerda: foto real (NASA/LRO), asset independente, sem
  * gradiente, sombra ou blur desenhados em CSS. O progresso do scroll
- * (o mesmo que movia a textura antes) agora inclina a foto de leve, com a
- * mesma mola, então a lua continua reagindo à rolagem.
+ * (o mesmo que movia a textura antes) agora gira a foto no plano (0 a 170
+ * graus), com a mesma mola: o terminador atravessa o disco enquanto a lua
+ * encolhe e se acomoda no Sobre.
  */
 export default function MoonPhoto({
   size,
@@ -18,7 +19,7 @@ export default function MoonPhoto({
   progress: MotionValue<number>;
 }) {
   const reduced = useReducedMotionPreference();
-  const raw = useTransform(progress, [0, 1], reduced ? [0, 0] : [-4, 16]);
+  const raw = useTransform(progress, [0, 1], reduced ? [0, 0] : [0, 170]);
   const rotate = useSpring(raw, { stiffness: 60, damping: 20, mass: 0.6 });
   return (
     <motion.div

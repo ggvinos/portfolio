@@ -3,6 +3,7 @@
 import { useLanguage } from "@/lib/context";
 import Particles from "@/components/Particles";
 import HeroAtmosphere from "@/components/HeroAtmosphere";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useScrollRecede } from "@/hooks/useScrollFx";
 
 const TOOLS = [
@@ -35,12 +36,88 @@ const fadeIn = (delay: string) => ({
   animationFillMode: "both" as const,
 });
 
+const clamp = (min: number, v: number, max: number) => Math.min(Math.max(v, min), max);
+const GAP = 28;
+
+/**
+ * Folgas do marquee: mede a borda de cada lua na altura do marquee e recua
+ * o marquee para nunca encostar nelas. Fórmulas espelham o posicionamento
+ * das luas (HeroAboutJourney em lg+, HeroAtmosphere abaixo de lg e no canto
+ * superior direito). Se sobrar pouco espaço, esconde o marquee.
+ */
+function useMarqueeInset(
+  hero: React.RefObject<HTMLElement | null>,
+  frame: React.RefObject<HTMLElement | null>,
+) {
+  const [inset, setInset] = useState({ ml: 0, mr: 0, hide: false });
+  useLayoutEffect(() => {
+    const measure = () => {
+      const h = hero.current;
+      const f = frame.current;
+      if (!h || !f) return;
+      const hr = h.getBoundingClientRect();
+      const fr = f.getBoundingClientRect();
+      const w = window.innerWidth;
+      const vh = window.innerHeight;
+      const top = fr.top - hr.top;
+      const bottom = top + 40;
+      // distância vertical da faixa ao centro da lua (0 se o centro estiver dentro dela)
+      const dist = (cy: number) => (cy < top ? top - cy : cy > bottom ? cy - bottom : 0);
+      let ml = 0;
+      let mr = 0;
+      // lua inferior esquerda
+      let cx: number, cy: number, r: number;
+      if (w >= 1024) {
+        r = 260;
+        cx = -0.1 * w + 260;
+        cy = 1.2 * vh - 260;
+      } else {
+        const s = clamp(210, 0.58 * w, 400);
+        r = s / 2;
+        cx = 0;
+        cy = hr.height + 0.14 * s;
+      }
+      let d = dist(cy);
+      if (d < r) ml = Math.max(ml, cx + Math.sqrt(r * r - d * d) + GAP - fr.left);
+      // lua superior direita (md+)
+      if (w >= 768) {
+        const s2 = clamp(250, 0.27 * w, 470);
+        r = s2 / 2;
+        cx = 1.1 * hr.width - r;
+        cy = -0.08 * hr.height + r;
+        d = dist(cy);
+        if (d < r) mr = Math.max(mr, fr.right - (cx - Math.sqrt(r * r - d * d) - GAP));
+      }
+      ml = Math.max(0, Math.round(ml));
+      mr = Math.max(0, Math.round(mr));
+      const room = fr.width - ml - mr;
+      setInset((p) =>
+        p.ml === ml && p.mr === mr && p.hide === room < 180 ? p : { ml, mr, hide: room < 180 },
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const ro = new ResizeObserver(measure);
+    if (hero.current) ro.observe(hero.current);
+    document.fonts?.ready.then(measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      ro.disconnect();
+    };
+  }, [hero, frame]);
+  return inset;
+}
+
 export default function Hero() {
   const { t } = useLanguage();
   const content = useScrollRecede<HTMLDivElement>();
+  const heroRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const inset = useMarqueeInset(heroRef, frameRef);
 
   return (
     <section
+      ref={heroRef}
       id="hero"
       className="relative flex flex-col items-center justify-center w-full min-h-[640px] sm:min-h-[760px] lg:min-h-screen overflow-hidden"
     >
@@ -99,16 +176,6 @@ export default function Hero() {
           {t.hero.subtitle}
         </p>
 
-        <p
-          className="mt-7 flex flex-col items-center gap-3 animate-fade-in"
-          style={fadeIn(T.tagline)}
-        >
-          <span aria-hidden="true" className="h-px w-10 bg-[var(--text)]/60" />
-          <span className="text-balance text-lg font-medium tracking-tight text-primary sm:text-xl">
-            {t.hero.tagline.split(". ")[0].replace(/\.$/, "")}.
-          </span>
-        </p>
-
         {/* CTAs */}
         <div className="mt-8 flex flex-wrap justify-center gap-3 animate-fade-in" style={fadeIn(T.ctas)}>
           <a href="#projects" className="px-6 py-3 bg-[var(--text)] text-[var(--bg)] text-sm font-medium hover:opacity-85 transition-opacity">
@@ -130,10 +197,20 @@ export default function Hero() {
             No celular ocupa a largura do container, sem sair para os lados. */}
         <div
           aria-hidden="true"
+          ref={frameRef}
           className="relative mt-10 w-full min-w-0 animate-fade-in"
           style={fadeIn(T.marquee)}
         >
-          <div className="hero-marquee relative px-3">
+          <div
+            className="hero-marquee relative px-3"
+            style={
+              {
+                "--hero-ml": `${inset.ml}px`,
+                "--hero-mr": `${inset.mr}px`,
+                visibility: inset.hide ? "hidden" : "visible",
+              } as React.CSSProperties
+            }
+          >
             {/* colchetes nas pontas, como na referência */}
             <span className="absolute left-0 top-0 bottom-0 w-1.5 border-y border-l border-[var(--text)]/30" />
             <span className="absolute right-0 top-0 bottom-0 w-1.5 border-y border-r border-[var(--text)]/30" />
