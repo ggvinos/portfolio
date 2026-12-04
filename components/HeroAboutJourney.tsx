@@ -4,7 +4,7 @@ import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
-import MoonPhoto from "@/components/MoonPhoto";
+import Moon from "@/components/Moon";
 import OrbitRings from "@/components/OrbitRings";
 
 /**
@@ -240,7 +240,7 @@ export default function HeroAboutJourney({
               transition={{ duration: reduced ? 0 : 1.1, ease: "easeOut" }}
             >
               <OrbitRings variant="left" className="pointer-events-none" />
-              <MoonPhoto size={520} progress={scrollYProgress} />
+              <Moon size={520} progress={scrollYProgress} />
             </motion.div>
           </motion.div>
         </div>

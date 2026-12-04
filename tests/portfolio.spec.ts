@@ -139,8 +139,8 @@ for (const width of [1024, 1440]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const surface = page.locator("[data-scroll-moon]");
-    const texture = page.locator("[data-moon-surface]");
+    const surface = page.locator("[data-moon-surface]");
+    const texture = page.locator("[data-moon-texture]");
     await expect
       .poll(() =>
         page
@@ -157,12 +157,10 @@ for (const width of [1024, 1440]) {
       };
     });
     expect(range.travel).toBeGreaterThan(range.hero);
-    // a foto agora gira de 0 a 170 graus conforme o scroll (antes, a textura deslizava)
     const rotation = () =>
-      texture.evaluate((e) => {
-        const m = new DOMMatrix(getComputedStyle(e).transform);
-        return (Math.atan2(m.b, m.a) * 180) / Math.PI;
-      });
+      texture.evaluate((e) =>
+        parseFloat(getComputedStyle(e).backgroundPositionX),
+      );
     const firstStop = range.hero + (range.travel - range.hero) * 0.2;
     await page.evaluate(
       (y) => window.scrollTo({ top: y, behavior: "instant" }),
@@ -170,7 +168,7 @@ for (const width of [1024, 1440]) {
     );
     await expect
       .poll(rotation)
-      .toBeCloseTo((170 * firstStop) / range.travel, -1);
+      .toBeCloseTo((-140 * firstStop) / range.travel, 0);
     const firstRotation = await rotation();
     expect((await surface.boundingBox())!.width).toBeCloseTo(145.6, 0);
     const text = await page.locator("[data-bio-col] p").boundingBox();
@@ -184,10 +182,10 @@ for (const width of [1024, 1440]) {
       (y) => window.scrollTo({ top: y, behavior: "instant" }),
       secondStop,
     );
-    await expect.poll(rotation).toBeGreaterThan(firstRotation + 3);
+    await expect.poll(rotation).toBeLessThan(firstRotation - 3);
     await expect
       .poll(rotation)
-      .toBeCloseTo((170 * secondStop) / range.travel, -1);
+      .toBeCloseTo((-140 * secondStop) / range.travel, 0);
     await page.screenshot({
       path: `test-results/original-moon-rotated-${width}.png`,
     });
@@ -210,11 +208,6 @@ for (const width of [1024, 1440]) {
 test("original moon respects reduced motion and meteor pause is preserved", async ({
   page,
 }) => {
-  const tilt = () =>
-    page.locator("[data-moon-surface]").evaluate((e) => {
-      const m = new DOMMatrix(getComputedStyle(e).transform);
-      return (Math.atan2(m.b, m.a) * 180) / Math.PI;
-    });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator("[data-motion-running]")).toHaveAttribute(
@@ -223,11 +216,29 @@ test("original moon respects reduced motion and meteor pause is preserved", asyn
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".meteor").first()).toBeHidden();
-  await expect.poll(tilt).toBeCloseTo(0, 0);
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-moon-texture]")
+        .evaluate((e) => getComputedStyle(e).backgroundPositionX),
+    )
+    .toBe("0%");
   await page.evaluate(() => window.scrollTo({ top: 800, behavior: "instant" }));
-  await expect.poll(tilt).toBeCloseTo(0, 0);
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-moon-texture]")
+        .evaluate((e) => getComputedStyle(e).backgroundPositionX),
+    )
+    .toBe("0%");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(tilt).toBeGreaterThan(3);
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-moon-texture]")
+        .evaluate((e) => parseFloat(getComputedStyle(e).backgroundPositionX)),
+    )
+    .toBeLessThan(-1);
   await page.evaluate(() =>
     window.scrollTo({ top: 3000, behavior: "instant" }),
   );
