@@ -98,10 +98,15 @@ export default function Hero() {
         </p>
 
         <p
-          className="mt-3 text-base text-muted max-w-lg leading-relaxed animate-fade-in"
+          className="mt-5 max-w-2xl animate-fade-in"
           style={fadeIn(T.tagline)}
         >
-          {t.hero.tagline}
+          <span className="block text-balance text-2xl font-semibold leading-snug text-primary sm:text-4xl">
+            {t.hero.tagline.split(". ")[0]}.
+          </span>
+          <span className="mt-3 block text-pretty text-base leading-relaxed text-muted sm:text-lg">
+            {t.hero.tagline.split(". ").slice(1).join(". ")}
+          </span>
         </p>
 
         {/* marquee */}
@@ -114,7 +119,7 @@ export default function Hero() {
             (1152px) mesmo num container de 375, porque a porcentagem do item
             flex resolve contra o tamanho intrinseco, nao contra os 375. */}
         <div
-          aria-hidden="true" className="relative mt-6 -mx-6 w-screen overflow-hidden animate-fade-in"
+          aria-hidden="true" className="relative mt-10 -mx-6 w-screen overflow-hidden animate-fade-in"
           style={fadeIn(T.marquee)}
         >
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10"

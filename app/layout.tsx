@@ -21,15 +21,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     siteName: "Vinicios Ferreira",
-    title: "Vinicios Ferreira — QA Engineer",
+    title: "Vinicios Ferreira — Engenheiro de Qualidade de Software",
     description:
-      "Automação de testes, métricas de qualidade e produtos digitais.",
+      "Qualidade começa em questionar. Engenharia de qualidade, automação de testes e produtos digitais.",
     images: ["/opengraph-image"],
   },
   twitter: { card: "summary_large_image" },
-  title: "Vinicios Ferreira – QA Engineer / Software Engineer in Test",
+  title: "Vinicios Ferreira – Engenheiro de Qualidade de Software",
   description:
-    "Portfólio de Vinicios Ferreira. QA Engineer focado em automação de testes, ferramentas de métricas e processos de qualidade.",
+    "Portfólio de Vinicios Ferreira. Engenharia de qualidade de software: questionar requisitos, automação de testes, ferramentas de métricas e processos de qualidade.",
 };
 
 export default function RootLayout({

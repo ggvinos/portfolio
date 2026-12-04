@@ -1,103 +1,93 @@
 import Image from "next/image";
-import PortfolioImage from "./PortfolioImage";
 
-/** Public design artwork or an explicitly labelled technical overview. */
-export default function ProjectVisual({
-  id,
-  english,
-}: {
-  id: string;
-  english: boolean;
-}) {
-  if (id === "qa-dashboard") return <PortfolioImage src="/images/portfolio/dashboard-overview.svg" alt={english ? "Concept dashboard with fictional delivery indicators" : "Redesign do dashboard com indicadores fictícios de entrega"} caption={english ? "Illustrative redesign · Fictional data" : "Redesign demonstrativo · Dados fictícios"} />;
-  if (id === "espaco-calmo")
+const SIZES = "(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 560px";
+
+function Cover({ src, alt, badge, top = false }: { src: string; alt: string; badge?: string; top?: boolean }) {
+  return (
+    <>
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={SIZES}
+        className={`object-cover ${top ? "object-top" : "object-center"}`}
+      />
+      {badge && (
+        <span className="absolute bottom-3 left-3 z-[5] rounded-md bg-page/90 px-2 py-1 text-[10px] text-muted backdrop-blur">
+          {badge}
+        </span>
+      )}
+    </>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="absolute inset-0 flex flex-col justify-center gap-3 px-5 pb-3 pt-12 sm:px-7 sm:pb-4">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-muted max-sm:hidden">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+/** Capa de cada cartao: arte publica, ou uma visao tecnica explicitamente identificada. Preenche o container (position: relative). */
+export default function ProjectVisual({ id, english }: { id: string; english: boolean }) {
+  if (id === "qa-dashboard")
     return (
-      <figure className="mb-6 overflow-hidden rounded-lg border border-default bg-surface">
-        <Image
-          src="https://mir-s3-cdn-cf.behance.net/projects/max_808_webp/d16c32204101211.Y3JvcCw5MjAsNzIwLDE4MCww.png"
-          alt={
-            english
-              ? "EspaçoCalmo UX/UI concept published on Behance"
-              : "Conceito UX/UI do EspaçoCalmo publicado no Behance"
-          }
-          width={1279}
-          height={1001}
-          sizes="(max-width: 767px) 90vw, 500px"
-          className="aspect-[2/1] w-full object-cover"
-        />
-        <figcaption className="border-t border-default px-3 py-2 text-[11px] text-muted">
-          {english
-            ? "Original design study · Behance"
-            : "Estudo de design original · Behance"}
-        </figcaption>
-      </figure>
+      <Cover
+        top
+        src="/images/portfolio/dashboard-overview.svg"
+        alt={english ? "Concept dashboard with fictional delivery indicators" : "Redesign do dashboard com indicadores fictícios de entrega"}
+        badge={english ? "Illustrative redesign · Fictional data" : "Redesign demonstrativo · Dados fictícios"}
+      />
     );
   if (id === "second-brain")
     return (
-      <PortfolioImage
+      <Cover
         src={`/images/portfolio/second-brain-graph-${english ? "en" : "pt"}.svg`}
         alt={
           english
             ? "Illustrative graph of the knowledge vault: folders as large dots and notes linked around them"
             : "Grafo ilustrativo do vault de conhecimento: pastas como pontos grandes e notas linkadas ao redor"
         }
-        caption={
-          english
-            ? "Illustrative graph · Real structure, fictional notes"
-            : "Grafo ilustrativo · Estrutura real, notas fictícias"
-        }
+        badge={english ? "Illustrative graph · Real structure, fictional notes" : "Grafo ilustrativo · Estrutura real, notas fictícias"}
+      />
+    );
+  if (id === "espaco-calmo")
+    return (
+      <Cover
+        src="https://mir-s3-cdn-cf.behance.net/projects/max_808_webp/d16c32204101211.Y3JvcCw5MjAsNzIwLDE4MCww.png"
+        alt={english ? "EspaçoCalmo UX/UI concept published on Behance" : "Conceito UX/UI do EspaçoCalmo publicado no Behance"}
+        badge={english ? "Original design study · Behance" : "Estudo de design original · Behance"}
       />
     );
   if (id === "claude-skills")
     return (
-      <figure className="mb-6 rounded-lg border border-default bg-surface p-4">
-        <figcaption className="font-mono text-[10px] uppercase tracking-wider text-muted">
-          {english ? "Skills in the repository" : "Skills no repositório"}
-        </figcaption>
-        <ul className="mt-4 grid grid-cols-2 gap-2">
-          {[
-            "validar",
-            "retornou",
-            "finalizar-card",
-            "top-cards-semana",
-            "organizar-sessoes",
-            "focus-blocks",
-            "ai-council",
-            "qa-copilot",
-          ].map((name) => (
-            <li
-              key={name}
-              className="border border-default bg-page px-2 py-2 text-center font-mono text-[11px]"
-            >
+      <Panel title={english ? "Skills in the repository" : "Skills no repositório"}>
+        <ul className="grid list-none grid-cols-2 gap-1.5 p-0 sm:grid-cols-3">
+          {["validar", "retornou", "finalizar-card", "top-cards-semana", "organizar-sessoes", "qa-copilot"].map((name, i) => (
+            <li key={name} className={`${i >= 4 ? "max-sm:hidden" : ""} truncate rounded-md border border-default bg-page px-2 py-1.5 text-center font-mono text-[11px]`}>
               {name}
             </li>
           ))}
         </ul>
-      </figure>
+      </Panel>
     );
-  const steps =
-    id === "qa-dashboard"
-      ? ["Jira API", "FastAPI", "React"]
-      : ["UI", "Cypress", "API"];
-  return (
-    <figure className="mb-6 rounded-lg border border-default bg-surface p-4">
-      <figcaption className="font-mono text-[10px] uppercase tracking-wider text-muted">
-        {english ? "Technical overview" : "Visão técnica"}
-      </figcaption>
-      <ol className="mt-4 flex items-center gap-2">
-        {steps.map((step, i) => (
-          <li key={step} className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="flex min-h-12 min-w-0 flex-1 items-center justify-center border border-default bg-page px-2 py-2 text-center text-xs font-medium">
-              {step}
-            </span>
-            {i < steps.length - 1 && (
-              <span aria-hidden="true" className="text-muted">
-                →
+  if (id === "automation-repos")
+    return (
+      <Panel title={english ? "Public repositories" : "Repositórios públicos"}>
+        <ul className="list-none space-y-1.5 p-0">
+          {["bugbank-playwright", "acorde-e2e", "api-testing-serverest", "k6-api-performance"].map((name, i) => (
+            <li key={name} className={`${i >= 3 ? "max-sm:hidden" : ""} flex items-center justify-between gap-3 rounded-md border border-default bg-page px-3 py-1.5 font-mono text-[11px]`}>
+              <span className="truncate">{name}</span>
+              <span className="flex shrink-0 items-center gap-1.5 text-[10px] text-muted">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--text)]" />
+                CI
               </span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </figure>
-  );
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    );
+  return null;
 }

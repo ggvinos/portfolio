@@ -10,7 +10,9 @@ export default function Projects() {
   const [refPersonal, inViewPersonal] = useInView();
 
   // O produto em produção tem uma seção própria acima da lista.
-  const rest = t.projects.filter((p) => !p.featured);
+  const ORDER = ["claude-skills", "automation-repos", "second-brain", "qa-dashboard", "espaco-calmo"];
+  const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
+  const rest = t.projects.filter((p) => !p.featured).sort((a, b) => rank(a.id) - rank(b.id));
 
   return (
     <section id="projects" className="py-24 bg-page">
@@ -20,8 +22,8 @@ export default function Projects() {
         </h2>
         <p className="text-muted text-sm mb-10">
           {lang === "en"
-            ? "Internal tools and test suites I shipped."
-            : "Ferramentas internas e suites de teste que entreguei."}
+            ? "Tools, systems and test suites I built to make quality part of the work."
+            : "Ferramentas, sistemas e suítes de teste que construí para a qualidade fazer parte do trabalho."}
         </p>
 
         <ProjectStack projects={rest} />

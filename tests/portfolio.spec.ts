@@ -15,7 +15,7 @@ for (const width of [320, 390, 768, 1440]) {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     const cards = page.locator("#projects article");
-    await expect(cards).toHaveCount(4);
+    await expect(cards).toHaveCount(5);
     for (const card of await cards.all()) {
       await expect(card.getByRole("list", { name: "Destaques" })).toBeVisible();
       await expect(card.getByRole("link")).toHaveAttribute(
