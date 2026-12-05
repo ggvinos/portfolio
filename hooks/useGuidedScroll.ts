@@ -63,12 +63,12 @@ export function useGuidedScroll(zones: GuidedZone[], enabled: boolean) {
         if (dy > 0 && y < z.to - 1 && y + dy > z.from) {
           e.preventDefault();
           // começa de onde está (dentro da zona, só o que falta) até o fim
-          glide(z.to, Math.max(260, (z.ms * (z.to - Math.max(y, z.from))) / span));
+          glide(z.to, Math.max(180, (z.ms * (z.to - Math.max(y, z.from))) / span));
           return;
         }
         if (dy < 0 && y > z.from + 1 && y + dy < z.to) {
           e.preventDefault();
-          glide(z.from, Math.max(260, (z.ms * (Math.min(y, z.to) - z.from)) / span));
+          glide(z.from, Math.max(180, (z.ms * (Math.min(y, z.to) - z.from)) / span));
           return;
         }
       }

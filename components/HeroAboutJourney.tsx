@@ -248,8 +248,8 @@ export default function HeroAboutJourney({
   // fixo, então rolar rápido não pula a animação
   const guidedZones = useMemo(
     () => [
-      { from: comecaPx, to: fimPx, ms: 1100 },
-      { from: anchors.sa, to: anchors.st, ms: 1300 },
+      { from: comecaPx, to: fimPx, ms: 600 },
+      { from: anchors.sa, to: anchors.st, ms: 700 },
     ],
     [comecaPx, fimPx, anchors.sa, anchors.st],
   );
