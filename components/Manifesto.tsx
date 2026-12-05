@@ -94,8 +94,8 @@ export default function Manifesto() {
           data-moon-slot
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
           style={{
-            top: "94%",
-            width: "min(102%, 200vh)",
+            top: "55%",
+            width: "min(62%, 80vh)",
             aspectRatio: "1",
           }}
         >

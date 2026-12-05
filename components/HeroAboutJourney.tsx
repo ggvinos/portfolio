@@ -3,7 +3,7 @@
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { motion, useMotionValue, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import Moon from "@/components/Moon";
 import OrbitRings from "@/components/OrbitRings";
 import MoonFinale, { type FinaleAnchors } from "@/components/MoonFinale";
@@ -242,17 +242,20 @@ export default function HeroAboutJourney({
       st: Math.max(sa + 1, principioTopoPx),
     };
   }, [viewport.w, viewport.h, fimPx, principioTopoPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
+  // scroll suavizado só para a segunda metade: a roda do mouse anda em degraus
+  // de ~100px e, sem mola, a lua grande pulava junto (parecia travada)
+  const smoothY = useSpring(scrollY, { stiffness: 210, damping: 34, mass: 0.6 });
   const handoff = useRef({ on: finaleOn, sh: anchors.sh });
   useEffect(() => {
     handoff.current = { on: finaleOn, sh: anchors.sh };
     scrollY.set(window.scrollY);
   }, [finaleOn, anchors.sh, scrollY]);
   // a lua do Sobre some no exato ponto em que a MoonFinale aparece
-  const moonOpacity = useTransform(scrollY, (sc) =>
+  const moonOpacity = useTransform(smoothY, (sc) =>
     handoff.current.on && sc >= handoff.current.sh ? 0 : 1,
   );
   // escondida de verdade (sem pintar o giro da textura) depois da passagem
-  const moonVisibility = useTransform(scrollY, (sc) =>
+  const moonVisibility = useTransform(smoothY, (sc) =>
     handoff.current.on && sc >= handoff.current.sh ? "hidden" : "visible",
   );
 
@@ -301,7 +304,7 @@ export default function HeroAboutJourney({
         </div>
       </div>
 
-      {finaleOn && <MoonFinale scrollY={scrollY} anchors={anchors} />}
+      {finaleOn && <MoonFinale scrollY={smoothY} anchors={anchors} />}
 
       <div ref={contentRef} className="relative z-10 col-start-1 row-start-1">
         {children}

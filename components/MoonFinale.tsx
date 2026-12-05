@@ -16,15 +16,16 @@ import MoonSphere from "@/components/MoonSphere";
  * 1. assume o lugar da lua do Sobre no fim da transição (mesmo pixel,
  *    tamanho e ponto do giro) e fica parada ao lado da bio;
  * 2. quando a faixa `#principio` (sempre preta) começa a subir, o conteúdo
- *    do Sobre se apaga e a lua cresce, escurece e vai para
- *    a posição final, nascendo de baixo, girando até um ponto fixo;
+ *    do Sobre se apaga e a lua faz um arco até o centro da faixa, crescendo
+ *    e escurecendo, girando até um ponto fixo;
  * 3. na chegada ela some daqui e a lua ESTÁTICA da própria faixa
  *    (`[data-moon-slot]`, mesmo tamanho, posição e giro) assume. Dali em
  *    diante a lua não se mexe: fica com a faixa e sai junto com ela.
  *
  * Camada `fixed` com z-index negativo: abaixo de todo texto e acima do
- * fundo preto da faixa (que fica em -z-[2]). Tudo é função do scroll, então
- * rolando de volta cada fase se desfaz.
+ * fundo preto da faixa (que fica em -z-[2]). Tudo é função do scroll
+ * SUAVIZADO (mola), para a roda do mouse, que pula de 100 em 100 px, não
+ * virar degraus; rolando de volta cada fase se desfaz.
  */
 
 export type FinaleAnchors = {
@@ -47,15 +48,18 @@ export type FinaleAnchors = {
 // -350% deixa o lado visível (mares escuros, como na referência) de frente
 export const FINAL_SPIN = -350;
 /** Quanto a lua escurece na faixa preta (opacidade do disco preto por cima). */
-export const FINAL_SHADE = 0.56;
-/** Tamanho e centro finais, os mesmos que a faixa usa em CSS. */
+export const FINAL_SHADE = 0.42;
+/** Tamanho e centro finais, os mesmos que a faixa usa em CSS (62% / 80vh, top 55%). */
 export const finalMoon = (vw: number, vh: number) => ({
-  d: Math.min(1.02 * vw, 2 * vh),
+  d: Math.min(0.62 * vw, 0.8 * vh),
   cx: vw / 2,
-  cy: 0.94 * vh,
+  cy: 0.55 * vh,
 });
 
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+/** easeInOutCubic: começa e termina mais macio que o smoothstep */
+const easeIO = (t: number) =>
+  t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function finaleState(s: number, f: FinaleAnchors) {
@@ -64,10 +68,11 @@ export function finaleState(s: number, f: FinaleAnchors) {
     return { cx: end.cx, cy: end.cy, d: end.d, travel: s >= f.st ? 1 : 0, on: false };
   }
   if (s <= f.sa) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, on: true };
-  const t = ease((s - f.sa) / Math.max(1, f.st - f.sa));
+  const t = easeIO((s - f.sa) / Math.max(1, f.st - f.sa));
   return {
     cx: lerp(f.ax, end.cx, t),
-    cy: lerp(f.ay, end.cy, t),
+    // arco suave: sobe um pouco no meio do caminho em vez de ir em linha reta
+    cy: lerp(f.ay, end.cy, t) - Math.sin(Math.PI * t) * 0.08 * f.vh,
     d: lerp(f.d0, end.d, t),
     travel: t,
     on: true,
