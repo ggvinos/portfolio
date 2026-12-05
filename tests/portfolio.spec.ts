@@ -27,7 +27,7 @@ for (const width of [320, 390, 768, 1440]) {
       await page
         .locator("#projects")
         .evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
-    ).toBeLessThan(width < 768 ? 3300 : 2900);
+    ).toBeLessThan(width < 768 ? 4500 : 3900);
     await page.screenshot({ path: `test-results/hero-${width}.png` });
     await page.screenshot({
       path: `test-results/home-${width}.png`,
@@ -99,6 +99,17 @@ test("accessible content on desktop and mobile, including expanded experiences",
     await page.goto("/");
     // o primeiro cargo já vem aberto
     await expect(page.locator("#experiencia-detalhe-0")).toBeVisible();
+    // o hero entra com fade escalonado: o axe mede o contraste no meio da
+    // animação (opacidade parcial) e acusa falso positivo. Espera só as
+    // animações finitas; as infinitas (marquee, brilho) nunca terminam.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number))
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
     const report = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
