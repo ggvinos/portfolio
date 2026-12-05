@@ -35,6 +35,8 @@ export type FinaleAnchors = {
   /** centro e diâmetro da lua do Sobre depois de assentar */
   ax: number;
   ay: number;
+  /** quanto a bio (sticky) ainda sobe até colar; a lua sobe junto */
+  stick: number;
   d0: number;
   /** ponto do giro (backgroundPositionX, %) da lua do Sobre na passagem */
   spin0: number;
@@ -65,12 +67,14 @@ export function finaleState(s: number, f: FinaleAnchors) {
   if (s >= f.st) return { cx: end.cx, cy: end.cy, d: end.d, travel: 1, on: false };
   // antes da partida (inclusive antes da passagem) a lua fica exatamente onde a
   // lua do Sobre assentou: qualquer atraso da mola não a tira do lugar
-  if (s <= f.sa) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, on: s >= f.sh };
+  // acompanha a bio: sobe junto até ela colar no topo, depois fica parada
+  const ay = f.ay - Math.min(Math.max(s - f.sh, 0), f.stick);
+  if (s <= f.sa) return { cx: f.ax, cy: ay, d: f.d0, travel: 0, on: s >= f.sh };
   const t = easeIO((s - f.sa) / Math.max(1, f.st - f.sa));
   return {
     cx: lerp(f.ax, end.cx, t),
     // arco suave: sobe um pouco no meio do caminho em vez de ir em linha reta
-    cy: lerp(f.ay, end.cy, t) - Math.sin(Math.PI * t) * 0.08 * f.vh,
+    cy: lerp(ay, end.cy, t) - Math.sin(Math.PI * t) * 0.08 * f.vh,
     d: lerp(f.d0, end.d, t),
     travel: t,
     on: true,

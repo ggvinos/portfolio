@@ -175,7 +175,9 @@ export default function HeroAboutJourney({
   // da PRÓPRIA caixa, então o alvo precisa ser calculado em pixel real
   // de tela pra garantir que o círculo entre inteiro.
   const BOX = 520;
-  const ESCALA_SOBRE = 0.28;
+  // No Sobre a lua ocupa a coluna da bio (alinhada ao texto, logo abaixo dele),
+  // em vez de ficar pequena e solta na margem.
+  const ESCALA_SOBRE = 0.56;
   const centroHeroX = -0.1 * viewport.w + BOX / 2;
   const centroHeroY = 1.2 * viewport.h - BOX / 2;
   const raioSobre = (BOX * ESCALA_SOBRE) / 2;
@@ -198,8 +200,10 @@ export default function HeroAboutJourney({
   // fica mais embaixo — usar 96px direto faria a lua parar por cima do
   // parágrafo justo no fim da transição.
   const bioTopoNaTelaNoFim = Math.max(96, bioTopoPaginaPx - fimPx);
-  const zonaProibidaAteY = bioTopoNaTelaNoFim + bioAlturaPx + 40;
-  const centroSobreX = Math.max(0.14 * viewport.w, raioSobre + 24);
+  const zonaProibidaAteY = bioTopoNaTelaNoFim + bioAlturaPx + 56;
+  // borda esquerda da lua alinhada ao começo do texto (container max-w-6xl, px-6)
+  const colunaBioX = (viewport.w - Math.min(1152, viewport.w)) / 2 + 24;
+  const centroSobreX = Math.max(colunaBioX + raioSobre, raioSobre + 24);
   const centroSobreY = Math.min(
     zonaProibidaAteY + raioSobre,
     viewport.h - raioSobre - 24,
@@ -236,13 +240,15 @@ export default function HeroAboutJourney({
       vh: viewport.h,
       ax: centroSobreX,
       ay: centroSobreY,
+      // a bio só cola no topo (top-24) um pouco depois; até lá a lua sobe com ela
+      stick: Math.max(0, bioTopoNaTelaNoFim - 96),
       d0: BOX * ESCALA_SOBRE,
       spin0: -140 * pAtSh,
       sh,
       sa,
       st: Math.max(sa + 1, principioTopoPx),
     };
-  }, [viewport.w, viewport.h, fimPx, principioTopoPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
+  }, [viewport.w, viewport.h, fimPx, principioTopoPx, topoContainerPx, travelPx, centroSobreX, centroSobreY, bioTopoNaTelaNoFim]);
   // Três paradas fixas: Hero (topo), Sobre e a faixa "Qualidade não nasce nos
   // testes.". Com a roda do mouse, qualquer gesto entre duas paradas é
   // absorvido e a página desliza até a próxima em tempo fixo, então rolar

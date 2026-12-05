@@ -170,7 +170,7 @@ for (const width of [1024, 1440]) {
       .poll(rotation)
       .toBeCloseTo((-140 * firstStop) / range.travel, 0);
     const firstRotation = await rotation();
-    expect((await surface.boundingBox())!.width).toBeCloseTo(145.6, 0);
+    expect((await surface.boundingBox())!.width).toBeCloseTo(291.2, 0);
     const text = await page.locator("[data-bio-col] p").boundingBox();
     const sphere = await surface.boundingBox();
     expect(sphere!.y).toBeGreaterThan(text!.y + text!.height);
