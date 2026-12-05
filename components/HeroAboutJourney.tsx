@@ -243,15 +243,24 @@ export default function HeroAboutJourney({
       st: Math.max(sa + 1, principioTopoPx),
     };
   }, [viewport.w, viewport.h, fimPx, principioTopoPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
-  // "segura" o scroll nas duas transições da lua (Hero para Sobre e Sobre para
-  // a faixa): com a roda do mouse, a página desliza sozinha pela zona em tempo
-  // fixo, então rolar rápido não pula a animação
+  // Três paradas fixas: Hero (topo), Sobre e a faixa "Qualidade não nasce nos
+  // testes.". Com a roda do mouse, qualquer gesto entre duas paradas é
+  // absorvido e a página desliza até a próxima em tempo fixo, então rolar
+  // rápido não pula a animação da lua. A parada do Sobre centraliza a seção
+  // na tela, sem passar da partida da viagem.
+  const aboutTopPx = bioTopoPaginaPx - 160; // lg:py-40 do Sobre
+  const aboutStopPx = Math.round(
+    Math.min(
+      Math.max(fimPx, (aboutTopPx + principioTopoPx) / 2 - viewport.h / 2),
+      anchors.sa - 1,
+    ),
+  );
   const guidedZones = useMemo(
     () => [
-      { from: comecaPx, to: fimPx, ms: 600 },
-      { from: anchors.sa, to: anchors.st, ms: 700 },
+      { from: topoContainerPx, to: aboutStopPx, ms: 800 },
+      { from: aboutStopPx, to: anchors.st, ms: 900 },
     ],
-    [comecaPx, fimPx, anchors.sa, anchors.st],
+    [topoContainerPx, aboutStopPx, anchors.st],
   );
   useGuidedScroll(guidedZones, finaleOn);
 
