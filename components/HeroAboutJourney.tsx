@@ -251,6 +251,10 @@ export default function HeroAboutJourney({
   const moonOpacity = useTransform(scrollY, (sc) =>
     handoff.current.on && sc >= handoff.current.sh ? 0 : 1,
   );
+  // escondida de verdade (sem pintar o giro da textura) depois da passagem
+  const moonVisibility = useTransform(scrollY, (sc) =>
+    handoff.current.on && sc >= handoff.current.sh ? "hidden" : "visible",
+  );
 
   const scale = useTransform(scrollY, [comecaPx, fimPx], [1, ESCALA_SOBRE]);
   const x = useTransform(scrollY, [comecaPx, fimPx], ["0%", `${xSobrePct}%`]);
@@ -278,6 +282,7 @@ export default function HeroAboutJourney({
               left: "-10%",
               scale: reduced ? 1 : scale,
               opacity: moonOpacity,
+              visibility: moonVisibility,
               x: reduced ? "0%" : x,
               y: reduced ? "0%" : y,
             }}

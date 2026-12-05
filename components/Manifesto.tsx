@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotionValue } from "motion/react";
 import { useLanguage } from "@/lib/context";
-import Moon from "@/components/Moon";
-import { FINAL_FILTER, FINAL_SPIN } from "@/components/MoonFinale";
+import MoonSphere from "@/components/MoonSphere";
+import { FINAL_SHADE, FINAL_SPIN } from "@/components/MoonFinale";
 
 /**
  * Princípio de trabalho, numa faixa SEMPRE preta. A lua desta faixa é
- * estática: em lg+ ela só aparece quando a MoonFinale chega (`--lua-slot`),
+ * estática: em lg+ ela só aparece quando a MoonFinale chega (a MoonFinale liga a opacidade),
  * no mesmo tamanho, posição e giro; dali em diante não se mexe e sai junto
  * com a faixa. Abaixo de lg (ou com "menos movimento") ela já está aqui.
  *
@@ -64,7 +64,7 @@ export default function Manifesto() {
   const [lead, ...rest] = t.hero.tagline.split(". ");
   const ref = useRef<HTMLElement>(null);
   useDarkHeader(ref);
-  const still = useMotionValue(0);
+  const still = useMotionValue(FINAL_SPIN);
   // a Moon trabalha em px: mede o espaço da lua e repassa o diâmetro
   const slot = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(0);
@@ -97,11 +97,9 @@ export default function Manifesto() {
             top: "94%",
             width: "min(102%, 200vh)",
             aspectRatio: "1",
-            opacity: "var(--lua-slot, 1)",
-            filter: FINAL_FILTER,
           }}
         >
-          {size > 0 && <Moon size={size} progress={still} range={[FINAL_SPIN, FINAL_SPIN]} />}
+          {size > 0 && <MoonSphere size={size} spin={still} shade={FINAL_SHADE} />}
         </div>
 
         {/* céu: estrelas, cruzes e "scroll" */}

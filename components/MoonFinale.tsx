@@ -8,7 +8,7 @@ import {
   useMotionValueEvent,
   useTransform,
 } from "motion/react";
-import Moon from "@/components/Moon";
+import MoonSphere from "@/components/MoonSphere";
 
 /**
  * Segunda metade da viagem da lua (só em lg+, sem "menos movimento"):
@@ -16,7 +16,7 @@ import Moon from "@/components/Moon";
  * 1. assume o lugar da lua do Sobre no fim da transição (mesmo pixel,
  *    tamanho e ponto do giro) e fica parada ao lado da bio;
  * 2. quando a faixa `#principio` (sempre preta) começa a subir, o conteúdo
- *    do Sobre se apaga (`--lua-travel`) e a lua cresce, escurece e vai para
+ *    do Sobre se apaga e a lua cresce, escurece e vai para
  *    a posição final, nascendo de baixo, girando até um ponto fixo;
  * 3. na chegada ela some daqui e a lua ESTÁTICA da própria faixa
  *    (`[data-moon-slot]`, mesmo tamanho, posição e giro) assume. Dali em
@@ -43,12 +43,11 @@ export type FinaleAnchors = {
   st: number;
 };
 
-/** Giro final, o mesmo da lua estática da faixa. */
-export const FINAL_SPIN = "-300%";
-/** Brilho/contraste da lua na faixa preta (o mesmo filtro da lua estática). */
-const FINAL_B = 0.42;
-const FINAL_C = 1.35;
-export const FINAL_FILTER = `brightness(${FINAL_B}) contrast(${FINAL_C})`;
+/** Giro final (em % de backgroundPositionX), o mesmo da lua estática da faixa. */
+// -350% deixa o lado visível (mares escuros, como na referência) de frente
+export const FINAL_SPIN = -350;
+/** Quanto a lua escurece na faixa preta (opacidade do disco preto por cima). */
+export const FINAL_SHADE = 0.56;
 /** Tamanho e centro finais, os mesmos que a faixa usa em CSS. */
 export const finalMoon = (vw: number, vh: number) => ({
   d: Math.min(1.02 * vw, 2 * vh),
@@ -56,7 +55,6 @@ export const finalMoon = (vw: number, vh: number) => ({
   cy: 0.94 * vh,
 });
 
-const BOX = 520;
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -76,13 +74,30 @@ export function finaleState(s: number, f: FinaleAnchors) {
   };
 }
 
+let lastSlot = "";
 function publish(s: number, f: FinaleAnchors) {
-  const root = document.documentElement;
-  // o conteúdo do Sobre se apaga enquanto a lua viaja
+  // o conteúdo do Sobre se apaga na primeira metade da viagem (opacidade numa
+  // camada própria, sem recalcular estilo da página inteira)
   const travel = s <= f.sa ? 0 : s >= f.st ? 1 : ease((s - f.sa) / Math.max(1, f.st - f.sa));
-  root.style.setProperty("--lua-travel", travel.toFixed(3));
+  const about = document.querySelector<HTMLElement>("#about > div");
+  if (about) about.style.opacity = String(Math.max(0, 1 - 2 * travel));
   // a lua estática da faixa só aparece na chegada
-  root.style.setProperty("--lua-slot", s >= f.st ? "1" : "0");
+  const slot = s >= f.st ? "1" : "0";
+  if (slot !== lastSlot) {
+    const el = document.querySelector<HTMLElement>("[data-moon-slot]");
+    if (el) {
+      el.style.opacity = slot;
+      lastSlot = slot;
+    }
+  }
+}
+
+function reset() {
+  const about = document.querySelector<HTMLElement>("#about > div");
+  if (about) about.style.opacity = "";
+  const el = document.querySelector<HTMLElement>("[data-moon-slot]");
+  if (el) el.style.opacity = "";
+  lastSlot = "";
 }
 
 export default function MoonFinale({
@@ -101,30 +116,30 @@ export default function MoonFinale({
     publish(scrollY.get(), anchors);
   }, [anchors, scrollY, version]);
 
-  useEffect(
-    () => () => {
-      const root = document.documentElement;
-      root.style.removeProperty("--lua-travel");
-      root.style.removeProperty("--lua-slot");
-    },
-    [],
-  );
+  useEffect(() => reset, []);
+
+  // decodifica a textura grande antes de ela entrar em cena (a primeira
+  // decodificação travava ~280ms no meio da transição; medido)
+  useEffect(() => {
+    const img = new Image();
+    img.src = "/textures/moon-3k.webp";
+    img.decode().catch(() => {});
+  }, []);
 
   useMotionValueEvent(scrollY, "change", (s) => publish(s, a.current));
 
-  const x = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cx - BOX / 2);
-  const y = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cy - BOX / 2);
-  const scale = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).d / BOX);
+  const D = finalMoon(anchors.vw, anchors.vh).d;
+  const x = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cx - D / 2);
+  const y = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cy - D / 2);
+  const scale = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).d / D);
   const opacity = useTransform([scrollY, version], ([s]: number[]) => (finaleState(s, a.current).on ? 1 : 0));
-  // profundidade: ao se aproximar, a lua escurece e ganha contraste até o tom da faixa preta
-  const filter = useTransform([scrollY, version], ([s]: number[]) => {
-    const t = finaleState(s, a.current).travel;
-    return `brightness(${lerp(1, FINAL_B, t)}) contrast(${lerp(1, FINAL_C, t)})`;
-  });
+  // profundidade: escurece até o tom da faixa enquanto se aproxima
+  const shade = useTransform([scrollY, version], ([s]: number[]) => FINAL_SHADE * finaleState(s, a.current).travel);
   // giro contínuo da passagem até a chegada, terminando no giro fixo da faixa
-  const progress = useTransform([scrollY, version], ([s]: number[]) => {
+  const spin = useTransform([scrollY, version], ([s]: number[]) => {
     const f = a.current;
-    return Math.min(1, Math.max(0, (s - f.sh) / Math.max(1, f.st - f.sh)));
+    const t = Math.min(1, Math.max(0, (s - f.sh) / Math.max(1, f.st - f.sh)));
+    return f.spin0 + (FINAL_SPIN - f.spin0) * t;
   });
 
   return (
@@ -135,14 +150,9 @@ export default function MoonFinale({
     >
       <motion.div
         className="absolute left-0 top-0"
-        style={{ width: BOX, height: BOX, x, y, scale, opacity, filter, transformOrigin: "50% 50%" }}
+        style={{ width: D, height: D, x, y, scale, opacity, transformOrigin: "50% 50%", willChange: "transform, opacity" }}
       >
-        <Moon
-          key={Math.round(anchors.spin0)}
-          size={BOX}
-          progress={progress}
-          range={[`${anchors.spin0}%`, FINAL_SPIN]}
-        />
+        <MoonSphere size={D} spin={spin} shade={shade} />
       </motion.div>
     </div>
   );

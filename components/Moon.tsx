@@ -74,7 +74,7 @@ export default function Moon({
         aria-hidden="true"
         className="absolute inset-0"
         style={{
-          backgroundImage: "url(/textures/moon-1k.jpg)",
+          backgroundImage: "url(/textures/moon-2k.webp)",
           backgroundRepeat: "repeat-x",
           backgroundSize: "auto 100%",
           backgroundPositionX: reduced ? "0%" : backgroundPositionX,
