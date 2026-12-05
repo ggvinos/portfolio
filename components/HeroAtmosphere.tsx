@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useParallax } from "@/hooks/useScrollFx";
 import OrbitRings from "@/components/OrbitRings";
 import TechMarks from "@/components/TechMarks";
+import { GLOW_EXTENT, GLOW_GRADIENT } from "@/lib/moonGlow";
 
 /**
  * Decoração do Hero: a lua do canto superior direito (foto real da NASA,
@@ -97,15 +98,14 @@ function Sparkle({
 
 /** Halo claro fora da borda da lua (tema escuro; --halo é 0 no claro). */
 function MoonHalo() {
-  const edge = 100 / 1.28; // borda do disco, em % do raio do halo (inset de 14%)
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute rounded-full"
       style={{
-        inset: "-14%",
+        inset: `${-GLOW_EXTENT * 100}%`,
         opacity: "var(--halo)",
-        background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(240,240,240,0.34) ${edge}%, rgba(225,225,225,0.12) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+        background: GLOW_GRADIENT,
       }}
     />
   );

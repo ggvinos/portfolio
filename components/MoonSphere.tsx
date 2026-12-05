@@ -2,6 +2,7 @@
 
 import { motion, type MotionValue, useTransform } from "motion/react";
 import { useTheme } from "@/hooks/useTheme";
+import { GLOW_EXTENT, GLOW_GRADIENT } from "@/lib/moonGlow";
 
 /**
  * A lua grande da faixa preta (e da viagem até ela). A textura é a mesma da
@@ -45,8 +46,7 @@ export default function MoonSphere({
   const { theme } = useTheme();
   const base = theme === "dark" ? 0.9 : 0;
   const lit = useTransform(look, (v) => base + (1 - base) * v);
-  const halo = 0.14 * size;
-  const edge = (100 * size) / (size + 2 * halo); // borda do disco, em % do raio do halo
+  const halo = GLOW_EXTENT * size;
   return (
     <div aria-hidden="true" className="absolute inset-0" style={{ width: size, height: size }}>
       {/* halo: luz espalhada fora da borda, visível contra o céu preto */}
@@ -56,7 +56,7 @@ export default function MoonSphere({
           inset: -halo,
           opacity: lit,
           willChange: "opacity",
-          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(240,240,240,0.34) ${edge}%, rgba(225,225,225,0.12) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+          background: GLOW_GRADIENT,
         }}
       />
       {/* disco: máscara radial com borda suave */}

@@ -63,7 +63,7 @@
   --selection: rgba(255, 255, 255, 0.22);
   --stars: 1;
   --moon-base: 0.9;
-  --moon-bright: 1.32;
+  --moon-bright: 1.12;
   --halo: 1;
   --card: rgba(255, 255, 255, 0.035);
   --img-dim: 0.8;
@@ -89,7 +89,7 @@
     --selection: rgba(255, 255, 255, 0.22);
     --stars: 1;
     --moon-base: 0.9;
-    --moon-bright: 1.32;
+    --moon-bright: 1.12;
     --halo: 1;
     --card: rgba(255, 255, 255, 0.035);
     --img-dim: 0.8;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { GLOW_EXTENT, GLOW_GRADIENT } from "@/lib/moonGlow";
 
 import {
   motion,
@@ -56,8 +57,7 @@ export default function Moon({
   // halo e borda acesa só existem no tema escuro (--moon-base: 0 no claro, 0.6
   // no escuro). Os mesmos valores da MoonSphere no começo da viagem, para a
   // passagem de uma lua para a outra não ter salto.
-  const halo = 0.14 * size;
-  const edge = (100 * size) / (size + 2 * halo);
+  const halo = GLOW_EXTENT * size;
   return (
     <>
       <div
@@ -69,7 +69,7 @@ export default function Moon({
           width: size + 2 * halo,
           height: size + 2 * halo,
           opacity: "var(--moon-base)",
-          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(240,240,240,0.34) ${edge}%, rgba(225,225,225,0.12) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+          background: GLOW_GRADIENT,
         }}
       />
     <div
