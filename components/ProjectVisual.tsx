@@ -10,10 +10,10 @@ function Cover({ src, alt, badge, top = false }: { src: string; alt: string; bad
         alt={alt}
         fill
         sizes={SIZES}
-        className={`object-cover ${top ? "object-top" : "object-center"}`}
+        className={`theme-dim object-cover ${top ? "object-top" : "object-center"}`}
       />
       {badge && (
-        <span className="absolute bottom-3 left-3 z-[5] rounded-md bg-page/90 px-2 py-1 text-[10px] text-muted backdrop-blur">
+        <span className="absolute bottom-3 left-3 z-[5] rounded-md bg-[var(--bg-alpha)] px-2 py-1 text-[10px] text-muted backdrop-blur">
           {badge}
         </span>
       )}

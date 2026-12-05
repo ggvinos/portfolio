@@ -30,7 +30,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="py-16 sm:py-24 bg-page border-t border-default"
+      className="py-16 sm:py-24 border-t border-default"
     >
       <div className="max-w-6xl mx-auto px-6">
         <h2 className="font-mono text-xs text-accent uppercase tracking-widest mb-8">

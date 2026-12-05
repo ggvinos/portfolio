@@ -90,7 +90,7 @@ export default function Manifesto() {
       className="relative text-white lg:min-h-screen"
     >
       {/* fundo preto abaixo da lua viajante (-z-[2] < -z-[1]) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-black" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-[var(--bg-deep)]" />
 
       <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden py-24 [--moon-r:min(47vw,40svh)] lg:sticky lg:top-0 lg:h-screen lg:py-0 lg:[--moon-r:min(31vw,49.5vh)]">
         {/* céu estrelado, atrás da lua */}

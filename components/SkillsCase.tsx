@@ -223,7 +223,7 @@ export default function SkillsCase() {
       </ul>
       <a
         href="/#contact"
-        className="mt-10 inline-block bg-black px-6 py-3 text-sm text-white"
+        className="mt-10 inline-block bg-[var(--text)] px-6 py-3 text-sm text-[var(--bg)]"
       >
         {pt ? "Conversar sobre minha experiência" : "Discuss my experience"} →
       </a>

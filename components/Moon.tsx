@@ -53,7 +53,25 @@ export default function Moon({
     mass: 0.6,
   });
 
+  // halo e borda acesa só existem no tema escuro (--moon-base: 0 no claro, 0.6
+  // no escuro). Os mesmos valores da MoonSphere no começo da viagem, para a
+  // passagem de uma lua para a outra não ter salto.
+  const halo = 0.14 * size;
+  const edge = (100 * size) / (size + 2 * halo);
   return (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute rounded-full"
+        style={{
+          left: -halo,
+          top: -halo,
+          width: size + 2 * halo,
+          height: size + 2 * halo,
+          opacity: "var(--moon-base)",
+          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+        }}
+      />
     <div
       data-moon-surface
       className="absolute inset-0 overflow-hidden rounded-full"
@@ -142,6 +160,16 @@ export default function Moon({
         className="pointer-events-none absolute inset-0 rounded-full"
         style={{ boxShadow: "inset 0 0 40px 2px rgba(0,0,0,0.35)" }}
       />
+      {/* borda acesa (luz rasante), só no tema escuro */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          opacity: "var(--moon-base)",
+          background:
+            "radial-gradient(circle closest-side, rgba(255,255,255,0) 88%, rgba(255,255,255,0.06) 95%, rgba(255,255,255,0.16) 99.2%, rgba(255,255,255,0.08) 100%)",
+        }}
+      />
     </div>
+    </>
   );
 }

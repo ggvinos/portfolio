@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/lib/context";
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { useTheme } from "@/hooks/useTheme";
 import {
   GROUPS,
   KINDS,
@@ -75,18 +76,23 @@ export default function BrainGraph() {
     raf: 0,
     langKey: l as "pt" | "en",
     reduced,
+    dark: false,
   });
   const [selected, setSelected] = useState(-1);
   const [group, setGroup] = useState<GroupId | null>(null);
 
   const neighbors = useMemo(() => new Map<number, Set<number>>(), []);
 
+  const { theme } = useTheme();
+  const dark = theme === "dark";
+
   useEffect(() => {
     stateRef.current.langKey = l;
     stateRef.current.reduced = reduced;
+    stateRef.current.dark = dark;
     schedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [l, reduced]);
+  }, [l, reduced, dark]);
 
   const draw = useCallback(
     (time = 0) => {
@@ -100,6 +106,13 @@ export default function BrainGraph() {
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, v.w, v.h);
+
+      // tinta e cores dependem do tema: no escuro a tinta é clara e os nós
+      // ganham brilho para continuarem legíveis sobre o fundo escuro
+      const ink = st.dark ? "242,242,242" : "13,13,13";
+      const inkHex = st.dark ? "#f2f2f2" : "#0d0d0d";
+      const nodeColor = (hex: string) =>
+        !st.dark ? hex : hex === "#0d0d0d" ? "#f2f2f2" : mix(hex, "#ffffff", 0.35);
 
       const focus = st.hover >= 0 ? st.hover : st.selected;
       const near = focus >= 0 ? neighbors.get(focus) : undefined;
@@ -118,7 +131,7 @@ export default function BrainGraph() {
             const d2 = (gx - lx) ** 2 + (gy - ly) ** 2;
             a += 0.34 * Math.exp(-d2 / (2 * 78 * 78));
           }
-          ctx.fillStyle = `rgba(13,13,13,${a})`;
+          ctx.fillStyle = `rgba(${ink},${a})`;
           ctx.fillRect(gx - 0.5, gy - 0.5, 1, 1);
         }
       }
@@ -132,7 +145,7 @@ export default function BrainGraph() {
       for (const link of g.links) {
         const on = focus >= 0 && (link.a === focus || link.b === focus);
         const alpha = on ? 0.8 : Math.min(dim(link.a), dim(link.b)) * 0.2;
-        ctx.strokeStyle = `rgba(13,13,13,${alpha})`;
+        ctx.strokeStyle = `rgba(${ink},${alpha})`;
         ctx.lineWidth = on ? 1.3 : 0.8;
         ctx.beginPath();
         ctx.moveTo(X[link.a], Y[link.a]);
@@ -144,7 +157,7 @@ export default function BrainGraph() {
         const n = g.nodes[focus];
         const rr = n.r * v.k * 0.95 + 34;
         const glow = ctx.createRadialGradient(X[focus], Y[focus], 0, X[focus], Y[focus], rr);
-        glow.addColorStop(0, mix(GROUPS[n.group].color, "#ffffff", 0.25).replace("rgb", "rgba").replace(")", ",0.34)"));
+        glow.addColorStop(0, mix(nodeColor(GROUPS[n.group].color), "#ffffff", 0.25).replace("rgb", "rgba").replace(")", ",0.34)"));
         glow.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
@@ -154,7 +167,7 @@ export default function BrainGraph() {
 
       g.nodes.forEach((n, i) => {
         ctx.globalAlpha = dim(i);
-        const color = GROUPS[n.group].color;
+        const color = nodeColor(GROUPS[n.group].color);
         const r = n.hub ? n.r * v.k * 0.95 : n.r * v.k * 0.85;
         ctx.shadowColor = "rgba(0,0,0,0.3)";
         ctx.shadowBlur = n.hub ? 11 : 4;
@@ -182,7 +195,7 @@ export default function BrainGraph() {
           ctx.stroke();
         }
         if (i === st.selected) {
-          ctx.strokeStyle = "#0d0d0d";
+          ctx.strokeStyle = inkHex;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.arc(X[i], Y[i], r + (n.hub ? 8 : 4.5), 0, Math.PI * 2);
@@ -204,9 +217,9 @@ export default function BrainGraph() {
         const off = n.hub ? n.r * v.k * 0.95 + 4 : n.r * v.k * 0.85;
         const y = Y[i] + off + fontSize + 4;
         ctx.lineWidth = 4;
-        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.strokeStyle = st.dark ? "rgba(7,7,7,0.95)" : "rgba(255,255,255,0.95)";
         ctx.strokeText(text, X[i], y);
-        ctx.fillStyle = "#0d0d0d";
+        ctx.fillStyle = inkHex;
         ctx.fillText(text, X[i], y);
       });
     },
@@ -474,7 +487,7 @@ export default function BrainGraph() {
               aria-pressed={group === id}
               onClick={() => toggleGroup(id)}
               className={`flex min-h-11 items-center gap-2 border px-3 py-2 text-xs font-medium ${
-                group === id ? "border-black bg-black text-white" : "border-default"
+                group === id ? "border-[var(--text)] bg-[var(--text)] text-[var(--bg)]" : "border-default"
               }`}
             >
               <span
@@ -489,15 +502,15 @@ export default function BrainGraph() {
       </ul>
       <div
         ref={wrapRef}
-        className="relative overflow-hidden border border-default bg-white"
+        className="relative overflow-hidden border border-default bg-[var(--bg)]"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
-            className="absolute rounded-full border border-black/[0.07]"
+            className="absolute rounded-full border border-[rgba(var(--fg-rgb),0.07)]"
             style={{ width: "62%", aspectRatio: "1", left: "19%", top: "50%", transform: "translateY(-50%)" }}
           />
           <div
-            className="absolute rounded-full border border-black/[0.06]"
+            className="absolute rounded-full border border-[rgba(var(--fg-rgb),0.06)]"
             style={{ width: "98%", aspectRatio: "1", left: "1%", top: "50%", transform: "translateY(-50%)" }}
           />
           <div
@@ -509,7 +522,7 @@ export default function BrainGraph() {
               top: "-12%",
               background: ORB,
               filter: "blur(16px)",
-              opacity: 0.55,
+              opacity: dark ? 0.14 : 0.55,
             }}
           />
           <div
@@ -521,7 +534,7 @@ export default function BrainGraph() {
               bottom: "-8%",
               background: ORB,
               filter: "blur(10px)",
-              opacity: 0.5,
+              opacity: dark ? 0.12 : 0.5,
             }}
           />
         </div>

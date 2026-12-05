@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, type MotionValue, useTransform } from "motion/react";
+import { useTheme } from "@/hooks/useTheme";
 
 /**
  * A lua grande da faixa preta (e da viagem até ela). A textura é a mesma da
@@ -39,6 +40,11 @@ export default function MoonSphere({
     return o - period;
   });
   const day = useTransform(look, (v) => 1 - v);
+  // halo e borda acesa: no tema escuro a lua já os tem em 0.9 desde o começo (igual ao --moon-base do CSS)
+  // (igual à Moon do Sobre, sem salto na passagem) e chegam a 1 na faixa preta
+  const { theme } = useTheme();
+  const base = theme === "dark" ? 0.9 : 0;
+  const lit = useTransform(look, (v) => base + (1 - base) * v);
   const halo = 0.14 * size;
   const edge = (100 * size) / (size + 2 * halo); // borda do disco, em % do raio do halo
   return (
@@ -48,7 +54,7 @@ export default function MoonSphere({
         className="pointer-events-none absolute rounded-full"
         style={{
           inset: -halo,
-          opacity: look,
+          opacity: lit,
           willChange: "opacity",
           background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
         }}
@@ -110,14 +116,18 @@ export default function MoonSphere({
                 "radial-gradient(circle at 80% 12%, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.05) 26%, rgba(255,255,255,0) 46%)",
             }}
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle closest-side, rgba(255,255,255,0) 88%, rgba(255,255,255,0.06) 95%, rgba(255,255,255,0.16) 99.2%, rgba(255,255,255,0.08) 100%)",
-            }}
-          />
         </motion.div>
+
+        {/* borda acesa (luz rasante contornando a esfera) */}
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: lit,
+            willChange: "opacity",
+            background:
+              "radial-gradient(circle closest-side, rgba(255,255,255,0) 88%, rgba(255,255,255,0.06) 95%, rgba(255,255,255,0.16) 99.2%, rgba(255,255,255,0.08) 100%)",
+          }}
+        />
       </div>
     </div>
   );

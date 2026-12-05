@@ -47,7 +47,7 @@ function Meteor({
           width: length,
           height: 1,
           background:
-            "linear-gradient(90deg, transparent, rgba(0,0,0,0.55) 65%, rgba(0,0,0,0.9))",
+            "linear-gradient(90deg, transparent, rgba(var(--fg-rgb),0.55) 65%, rgba(var(--fg-rgb),0.9))",
           transformOrigin: "left center",
           // a rotacao precisa estar DENTRO do keyframe: animar so
           // `translate` no keyframe sobrescreve qualquer transform estatico
@@ -80,7 +80,7 @@ function Sparkle({
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      className="absolute celestial-motion"
+      className="absolute celestial-motion text-primary"
       style={{
         left: x,
         top: y,
@@ -89,9 +89,25 @@ function Sparkle({
     >
       <path
         d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z"
-        fill="#0d0d0d"
+        fill="currentColor"
       />
     </svg>
+  );
+}
+
+/** Halo claro fora da borda da lua (tema escuro; --halo é 0 no claro). */
+function MoonHalo() {
+  const edge = 100 / 1.28; // borda do disco, em % do raio do halo (inset de 14%)
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute rounded-full"
+      style={{
+        inset: "-14%",
+        opacity: "var(--halo)",
+        background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+      }}
+    />
   );
 }
 
@@ -111,6 +127,7 @@ function MoonTopRight() {
       }}
     >
       <OrbitRings variant="right" />
+      <MoonHalo />
       <Image
         src="/space/moon-right.webp"
         alt=""
@@ -141,6 +158,7 @@ function MoonBottomLeft() {
       }
     >
       <OrbitRings variant="left" />
+      <MoonHalo />
       <Image
         src="/space/moon-left.webp"
         alt=""

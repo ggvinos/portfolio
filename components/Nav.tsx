@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/context";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const ITEMS = [
   "about",
@@ -38,7 +39,7 @@ export default function Nav() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-default bg-white/95 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-default bg-[var(--bg-alpha)] backdrop-blur-md">
       <a
         href="#main-content"
         className="absolute left-4 top-2 -translate-y-20 bg-page px-4 py-2 text-sm focus:translate-y-0 z-50"
@@ -81,10 +82,11 @@ export default function Nav() {
             aria-label={
               lang === "pt" ? "Switch to English" : "Mudar para português"
             }
-            className="min-h-11 min-w-11 border border-default px-3 font-mono text-xs hover:border-black"
+            className="min-h-11 min-w-11 border border-default px-3 font-mono text-xs hover:border-[var(--text)]"
           >
             {lang === "pt" ? "EN" : "PT"}
           </button>
+          <ThemeToggle />
           <button
             ref={menuButton}
             type="button"

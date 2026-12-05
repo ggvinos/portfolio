@@ -16,7 +16,7 @@ export default function Education() {
   if (!edu) return null;
 
   return (
-    <section id="education" className="py-24 bg-page">
+    <section id="education" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
         <h2 className="font-mono text-xs text-accent uppercase tracking-widest mb-10">
           {sectionLabel?.education ?? "EDUCATION"}
@@ -73,7 +73,7 @@ export default function Education() {
                       : "translateY(8px)",
                     transition: "opacity 0.4s ease, transform 0.4s ease",
                   }}
-                  className="border border-[var(--border)] p-4 hover:border-[#404040] transition-colors duration-150"
+                  className="border border-[var(--border)] p-4 hover:border-[var(--border-hover)] transition-colors duration-150"
                 >
                   <div className="text-sm font-semibold text-primary mb-1">
                     {cert.title}

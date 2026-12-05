@@ -8,7 +8,7 @@ export default function Articles() {
   const [ref, inView] = useInView();
 
   return (
-    <section id="writing" className="py-24 bg-page">
+    <section id="writing" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
         <h2 className="font-mono text-xs text-accent uppercase tracking-widest mb-10">
           {t.sections.writing}
@@ -22,7 +22,7 @@ export default function Articles() {
               target="_blank"
               rel="noopener noreferrer"
               style={{ transitionDelay: `${i * 80}ms` }}
-              className={`border border-[var(--border)] bg-surface p-6 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:border-[#404040] hover:-translate-y-1 hover:bg-[#ececec] group ${
+              className={`border border-[var(--border)] bg-surface p-6 flex flex-col justify-between transition-all duration-300 ease-out cursor-pointer hover:border-[var(--border-hover)] hover:-translate-y-1 hover:bg-[var(--surface-hover)] group ${
                 inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
               }`}
             >

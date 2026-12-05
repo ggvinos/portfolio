@@ -30,7 +30,7 @@ export default function About() {
               <div
                 key={d.label}
                 style={{ transitionDelay: `${i * 80}ms` }}
-                className={`border border-[var(--border)] p-5 sm:p-6 lg:p-9 transition-all duration-500 ease-out hover:border-[#404040] ${
+                className={`border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 lg:p-9 transition-all duration-500 ease-out hover:border-[var(--border-hover)] ${
                   inView
                     ? "opacity-100 translate-x-0"
                     : "opacity-0 translate-x-4"

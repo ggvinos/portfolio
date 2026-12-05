@@ -15,9 +15,9 @@ const config: Config = {
         display: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       colors: {
-        // sem hue: em preto e branco puro, "accent" e so a
-        // camada mais escura, nao uma cor separada de --text
-        accent: "#000000",
+        // sem hue: em preto e branco puro, "accent" acompanha --text
+        // (preto no claro, branco no escuro), nao e uma cor separada
+        accent: "var(--text)",
       },
       animation: {
         "fade-in":      "fade-in 1.5s ease forwards",

@@ -5,7 +5,9 @@ Leia `README.md` para stack, comandos, arquitetura e validação. Este arquivo c
 - Next.js 16 / React 19 / Tailwind 4 / TypeScript strict. Node 22.
 - Execute `npm run lint`, `npm run build`, `npm run typecheck` e `npm run test:e2e` antes de concluir alterações de navegação ou layout.
 - Dados PT/EN em `lib/translations.ts`; traduções devem preservar fatos e emissores de certificados.
-- Tema único claro em preto e branco. Use as variáveis CSS de `app/globals.css` e `accent` em `tailwind.config.ts`.
+- Dois temas, claro e escuro, ambos em cinza puro (R=G=B, sem matiz). Todas as cores vêm dos tokens de `app/globals.css` (`:root` claro, `:root[data-theme="dark"]` escuro, mais um `@media (prefers-color-scheme: dark)` só para quem está sem JavaScript) e de `accent` em `tailwind.config.ts` (acompanha `--text`). Não usar cor fixa (`#0d0d0d`, `bg-black`, `text-white`, `rgba(0,0,0,…)`) em componente: use `var(--text)`, `var(--bg)`, `rgba(var(--fg-rgb), a)` ou `currentColor`. A exceção é a faixa `#principio`, que é preta nos dois temas por desenho.
+- O tema é decidido por `html[data-theme]`: o script do `<head>` em `app/layout.tsx` lê `localStorage["theme"]` ou, sem escolha salva, o sistema, antes da primeira pintura (o storage pode lançar; o sistema vale mesmo assim). `hooks/useTheme.ts` e `components/ThemeToggle.tsx` (no `Nav` e no `CaseNav`) alternam e salvam; sem escolha salva o site acompanha o sistema ao vivo. Se mudar a chave ou os valores, mude nos dois lugares.
+- "Aspecto de espaço" só no escuro: `Starfield` (camada fixa e estática atrás de tudo, `--stars`), halo e borda acesa nas luas (`--halo`, `--moon-base`; `Moon` e `MoonSphere` partem do mesmo 0,9, senão a passagem entre as duas luas dá salto). Seções não podem ter fundo opaco (`bg-page` em `<section>`), senão escondem o céu. Capturas de tela claras usam `.theme-dim`.
 - Não esconder conteúdo inicial atrás de animações ou observadores.
 - O menu fechado não pode participar do foco ou da árvore de acessibilidade. Respeite teclado, Escape e movimento reduzido.
 - Projetos internos não têm screenshots nem código público: os cards mostram uma visão técnica identificada e um resumo interno.

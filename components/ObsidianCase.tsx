@@ -172,7 +172,7 @@ export default function ObsidianCase() {
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
         {c.lead}
       </p>
-      <div className="mt-8 border-l-2 border-black bg-surface p-5 text-sm leading-relaxed text-muted">
+      <div className="mt-8 border-l-2 border-[var(--text)] bg-surface p-5 text-sm leading-relaxed text-muted">
         {c.note}
       </div>
 
@@ -256,7 +256,7 @@ export default function ObsidianCase() {
 
       <a
         href="/#contact"
-        className="mt-10 inline-block bg-black px-6 py-3 text-sm text-white"
+        className="mt-10 inline-block bg-[var(--text)] px-6 py-3 text-sm text-[var(--bg)]"
       >
         {c.cta} →
       </a>

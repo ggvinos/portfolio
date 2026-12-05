@@ -25,7 +25,7 @@ export default function Experience() {
   };
 
   return (
-    <section id="experience" className="py-24 bg-page">
+    <section id="experience" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
         <h2 className="font-mono text-xs text-accent uppercase tracking-widest mb-10">
           {t.sections.experience}

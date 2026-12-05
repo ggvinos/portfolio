@@ -42,7 +42,7 @@ function MarqueeRow({
 
 export default function TechStack() {
   return (
-    <section className="py-12 bg-page border-b border-default overflow-hidden">
+    <section className="py-12 border-b border-default overflow-hidden">
       <div className="space-y-3">
         <MarqueeRow items={ROW_A} />
         <MarqueeRow items={ROW_B} reverse />

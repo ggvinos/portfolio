@@ -44,6 +44,8 @@ test("closed mobile menu excludes its links from keyboard focus and Escape close
   const language = page.getByRole("button", { name: "Switch to English" });
   await language.focus();
   await page.keyboard.press("Tab");
+  await expect(page.locator("[data-theme-toggle]").first()).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Abrir menu" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
@@ -294,4 +296,91 @@ test("moon grows into the black principle band, then stays still and leaves with
   });
   await expect.poll(() => opacity(still)).toBeLessThan(0.1);
   await page.screenshot({ path: "test-results/principle-band-return.png" });
+});
+
+// ── Tema claro/escuro ──
+const theme = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => document.documentElement.dataset.theme);
+const bodyBg = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+test("theme follows the system and the switch overrides it, persisting across reloads", async ({
+  browser,
+}) => {
+  const dark = await browser.newContext({ colorScheme: "dark" });
+  const page = await dark.newPage();
+  await page.goto("http://127.0.0.1:3108/");
+  expect(await theme(page)).toBe("dark");
+  expect(await bodyBg(page)).toBe("rgb(7, 7, 7)");
+
+  const toggle = page.locator("[data-theme-toggle]").first();
+  await expect(toggle).toHaveAccessibleName(/claro/i);
+  await toggle.click();
+  expect(await theme(page)).toBe("light");
+  expect(await bodyBg(page)).toBe("rgb(255, 255, 255)");
+  await expect(toggle).toHaveAccessibleName(/escuro/i);
+
+  // a escolha manual vence o sistema, mesmo recarregando
+  await page.reload();
+  expect(await theme(page)).toBe("light");
+  await dark.close();
+
+  const light = await browser.newContext({ colorScheme: "light" });
+  const other = await light.newPage();
+  await other.goto("http://127.0.0.1:3108/");
+  expect(await theme(other)).toBe("light");
+  await other.locator("[data-theme-toggle]").first().click();
+  expect(await theme(other)).toBe("dark");
+  await other.reload();
+  expect(await theme(other)).toBe("dark");
+  await light.close();
+});
+
+test("theme still follows the system when storage is blocked", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  await context.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:3108/");
+  expect(await theme(page)).toBe("dark");
+  // o switch continua funcionando nesta visita, só não persiste
+  await page.locator("[data-theme-toggle]").first().click();
+  expect(await theme(page)).toBe("light");
+  await context.close();
+});
+
+test("dark theme is accessible and has no horizontal overflow", async ({ browser }) => {
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      colorScheme: "dark",
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:3108/");
+    expect(await theme(page)).toBe("dark");
+    await expect(page.locator("#experiencia-detalhe-0")).toBeVisible();
+    // o hero entra com fade: espera as animações finitas antes de medir contraste
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number))
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
+    const report = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(report.violations).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: `test-results/dark-hero-${width}.png` });
+    await context.close();
+  }
 });

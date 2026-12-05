@@ -132,12 +132,12 @@ export default function Hero() {
 
         <div
           className="hidden md:block absolute top-[72px] left-0 right-0 h-px z-[2] animate-glow"
-          style={{ background: "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.25) 50%, transparent 100%)" }}
+          style={{ background: "linear-gradient(90deg, transparent 0%, rgba(var(--fg-rgb),0.25) 50%, transparent 100%)" }}
         />
         <div
           className="hidden md:block absolute bottom-0 left-0 right-0 h-px z-[2] animate-glow"
           style={{
-            background: "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.25) 50%, transparent 100%)",
+            background: "linear-gradient(90deg, transparent 0%, rgba(var(--fg-rgb),0.25) 50%, transparent 100%)",
             animationDelay: "0.4s",
           }}
         />

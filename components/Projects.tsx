@@ -15,7 +15,7 @@ export default function Projects() {
   const rest = t.projects.filter((p) => !p.featured).sort((a, b) => rank(a.id) - rank(b.id));
 
   return (
-    <section id="projects" className="py-24 bg-page">
+    <section id="projects" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
         <h2 className="font-mono text-xs text-accent uppercase tracking-widest mb-2">
           {t.sections.projects}

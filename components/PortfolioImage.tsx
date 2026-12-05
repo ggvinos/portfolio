@@ -8,7 +8,7 @@ export default function PortfolioImage({ src, alt, caption, photo = false }: {
       <div className="portfolio-image relative overflow-hidden">
         <Image src={src} alt={alt} width={1200} height={760}
           sizes="(max-width: 767px) 90vw, 850px"
-          className={photo ? "aspect-[16/10] w-full object-cover" : "h-auto w-full"}
+          className={`theme-dim ${photo ? "aspect-[16/10] w-full object-cover" : "h-auto w-full"}`}
           style={photo ? { objectPosition: src.includes("hackathon") ? "center 76%" : "center 55%" } : undefined} />
         <span aria-hidden="true" className="portfolio-image-grain pointer-events-none absolute inset-0" />
       </div>

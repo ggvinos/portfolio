@@ -22,7 +22,7 @@ export default function SpotlightCard({ children, className = "" }: SpotlightCar
       onMouseMove={onMove}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`relative overflow-hidden border border-[var(--border)] rounded-xl transition-colors duration-700 hover:border-[#404040] group ${className}`}
+      className={`relative overflow-hidden border border-[var(--border)] rounded-xl transition-colors duration-700 hover:border-[var(--border-hover)] group ${className}`}
     >
       {/* spotlight layer */}
       <div
@@ -31,7 +31,7 @@ export default function SpotlightCard({ children, className = "" }: SpotlightCar
           opacity: hovered ? 1 : 0,
           // em fundo claro o spotlight escurece em vez de clarear, senao
           // fica branco sobre branco e nunca aparece
-          background: `radial-gradient(300px at ${pos.x}px ${pos.y}px, rgba(13,13,13,0.05), transparent 80%)`,
+          background: `radial-gradient(300px at ${pos.x}px ${pos.y}px, rgba(var(--fg-rgb),0.05), transparent 80%)`,
         }}
       />
       {/* subtle gradient overlay */}

@@ -8,7 +8,7 @@ export default function Skills() {
   const [ref, inView] = useInView();
 
   return (
-    <section id="skills" className="py-24 bg-page">
+    <section id="skills" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
         <h2 className="font-mono text-xs text-accent uppercase tracking-widest mb-10">
           {t.sections.skills}
@@ -35,7 +35,7 @@ export default function Skills() {
                     <span
                       key={skill}
                       style={{ transitionDelay: `${gi * 80 + si * 40}ms` }}
-                      className={`font-mono text-xs px-3 py-1.5 border border-[var(--border)] text-muted bg-surface hover:border-[#404040] hover:text-[var(--text)] transition-colors duration-150 cursor-default ${
+                      className={`font-mono text-xs px-3 py-1.5 border border-[var(--border)] text-muted bg-surface hover:border-[var(--border-hover)] hover:text-[var(--text)] transition-colors duration-150 cursor-default ${
                         inView ? "opacity-100" : "opacity-0"
                       }`}
                     >

@@ -25,7 +25,7 @@ export default function AcordeShowcase() {
           <p className="mt-4 max-w-xl leading-relaxed text-muted">{s.lead}</p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {s.panels.map((panel) => (
-              <li key={panel.n} className="border-l-2 border-black/15 pl-3">
+              <li key={panel.n} className="border-l-2 border-[var(--border)] pl-3">
                 <h3 className="text-sm font-semibold">{panel.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
                   {panel.body}
@@ -36,7 +36,7 @@ export default function AcordeShowcase() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/projetos/acorde"
-              className="bg-accent px-5 py-3 text-sm text-white"
+              className="bg-accent px-5 py-3 text-sm text-[var(--bg)]"
             >
               {lang === "pt" ? "Ver estudo de caso" : "Read case study"} →
             </Link>

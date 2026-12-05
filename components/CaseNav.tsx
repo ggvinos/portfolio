@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/lib/context";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function CaseNav() {
   const { t, lang, toggle } = useLanguage();
@@ -19,12 +20,15 @@ export default function CaseNav() {
           ← {t.acordeCase.back}
         </Link>
 
-        <button
-          onClick={toggle}
-          className="font-mono text-xs border border-[var(--border)] px-3 py-1.5 text-muted hover:border-accent hover:text-accent transition-colors duration-150"
-        >
-          {lang === "pt" ? "EN" : "PT"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggle}
+            className="font-mono text-xs border border-[var(--border)] px-3 py-1.5 text-muted hover:border-accent hover:text-accent transition-colors duration-150"
+          >
+            {lang === "pt" ? "EN" : "PT"}
+          </button>
+          <ThemeToggle />
+        </div>
       </nav>
     </header>
   );

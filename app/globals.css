@@ -1,19 +1,95 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 
-/* ── Paleta clara única, estritamente preto e branco ──
+/* ── Paleta: claro e escuro, estritamente preto e branco ──
    Todo valor aqui tem R=G=B (cinza puro, sem matiz nenhum). Slate/zinc do
-   Tailwind têm um leve viés azul/roxo — evitados de propósito. Se um dia
-   voltar um toggle escuro, é só trocar os valores deste bloco. */
+   Tailwind têm um leve viés azul/roxo — evitados de propósito.
+
+   O tema é decidido por `html[data-theme]`: um script no <head> (layout.tsx)
+   lê a escolha salva (localStorage "theme") ou, na falta dela, o sistema
+   (prefers-color-scheme), antes da primeira pintura. O bloco @media abaixo
+   só cobre quem está sem JavaScript.
+
+   Tokens além das cores:
+   --fg-rgb       tom de "tinta" (R, G, B) para rgba(var(--fg-rgb), a)
+   --bg-deep      fundo da faixa "princípio" (preto no claro, igual à página no escuro)
+   --stars        opacidade do céu estrelado fixo (só aparece no escuro)
+   --moon-base    quanto do halo/borda acesa as luas já têm antes da faixa preta
+   --halo         opacidade do halo das luas estáticas do Hero
+   --card         fundo sutil dos cartões do Sobre (só no escuro)
+   --img-dim      brilho das capturas de tela claras (menos ofuscante no escuro) */
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #f5f5f5;
+  --surface-hover: #ececec;
   --border: #e0e0e0;
+  --border-hover: #404040;
   --text: #0d0d0d;
   --muted: #595959;
   --bg-alpha: rgba(255, 255, 255, 0.86);
+  --bg-deep: #000000;
+  --fg-rgb: 13, 13, 13;
   --particle-rgb: 20, 20, 20;
+  --particle-alpha: 0.22;
   --cursor-color: #111111;
+  --meteor-head: #333333;
+  --selection: rgba(0, 0, 0, 0.12);
+  --stars: 0;
+  --moon-base: 0;
+  --halo: 0;
+  --card: transparent;
+  --img-dim: 1;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070707;
+  --surface: #101010;
+  --surface-hover: #1a1a1a;
+  --border: #262626;
+  --border-hover: #666666;
+  --text: #f2f2f2;
+  --muted: #a6a6a6;
+  --bg-alpha: rgba(7, 7, 7, 0.86);
+  --bg-deep: #070707;
+  --fg-rgb: 242, 242, 242;
+  --particle-rgb: 235, 235, 235;
+  --particle-alpha: 0.5;
+  --cursor-color: #f2f2f2;
+  --meteor-head: #eeeeee;
+  --selection: rgba(255, 255, 255, 0.22);
+  --stars: 1;
+  --moon-base: 0.9;
+  --halo: 1;
+  --card: rgba(255, 255, 255, 0.035);
+  --img-dim: 0.8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #070707;
+    --surface: #101010;
+    --surface-hover: #1a1a1a;
+    --border: #262626;
+    --border-hover: #666666;
+    --text: #f2f2f2;
+    --muted: #a6a6a6;
+    --bg-alpha: rgba(7, 7, 7, 0.86);
+    --bg-deep: #070707;
+    --fg-rgb: 242, 242, 242;
+    --particle-rgb: 235, 235, 235;
+    --particle-alpha: 0.5;
+    --cursor-color: #f2f2f2;
+    --meteor-head: #eeeeee;
+    --selection: rgba(255, 255, 255, 0.22);
+    --stars: 1;
+    --moon-base: 0.9;
+    --halo: 1;
+    --card: rgba(255, 255, 255, 0.035);
+    --img-dim: 0.8;
+  }
 }
 
 html {
@@ -22,7 +98,7 @@ html {
 }
 
 ::selection {
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: var(--selection);
 }
 
 body {
@@ -61,7 +137,17 @@ body {
 
 /* ── Text outline (hero title) ── */
 .text-edge-outline {
-  -webkit-text-stroke: 1px rgba(13, 13, 13, 0.15);
+  -webkit-text-stroke: 1px rgba(var(--fg-rgb), 0.15);
+}
+
+/* Capturas de tela claras: no escuro, um pouco menos ofuscantes */
+.theme-dim {
+  filter: brightness(var(--img-dim));
+}
+
+/* Céu estrelado fixo: só existe no escuro (opacidade vem do token) */
+.starfield {
+  opacity: var(--stars);
 }
 
 /* ── Animations ── */
@@ -216,7 +302,7 @@ section[id] {
 }
 button,
 a {
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08);
+  -webkit-tap-highlight-color: rgba(var(--fg-rgb), 0.08);
 }
 summary {
   cursor: pointer;
@@ -243,8 +329,8 @@ summary {
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #333;
-  box-shadow: 0 0 5px #0004;
+  background: var(--meteor-head);
+  box-shadow: 0 0 5px rgba(var(--fg-rgb), 0.27);
 }
 @media (prefers-reduced-motion: reduce) {
   .meteor {

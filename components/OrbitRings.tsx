@@ -41,7 +41,7 @@ export default function OrbitRings({
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 100 100"
-      className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${className}`}
+      className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible text-primary ${className}`}
     >
       {rings.map(({ r, o }) => (
         <circle
@@ -50,7 +50,8 @@ export default function OrbitRings({
           cy="50"
           r={r / 2}
           fill="none"
-          stroke={`rgba(13,13,13,${o})`}
+          stroke="currentColor"
+          strokeOpacity={o}
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -63,7 +64,7 @@ export default function OrbitRings({
             cx={50 + (r / 2) * Math.cos(rad)}
             cy={50 + (r / 2) * Math.sin(rad)}
             r="0.7"
-            fill="#0d0d0d"
+            fill="currentColor"
           />
         );
       })}
