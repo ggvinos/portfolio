@@ -12,8 +12,8 @@ import { FINAL_SPIN } from "@/components/MoonFinale";
  * no mesmo tamanho, posição e giro; dali em diante não se mexe e sai junto
  * com a faixa. Abaixo de lg (ou com "menos movimento") ela já está aqui.
  *
- * Em lg+ a faixa é alta e o bloco é sticky: a frase fica no centro enquanto
- * o usuário lê, e depois tudo rola embora com a página.
+ * Em lg+ a faixa tem a altura da tela (é a terceira parada do scroll guiado):
+ * nada de trecho "morto" fixo, um gesto da roda já leva para a seção seguinte.
  */
 
 // estrelas fixas (posições determinísticas, arredondadas para hidratar igual):
@@ -86,7 +86,7 @@ export default function Manifesto() {
       ref={ref}
       id="principio"
       aria-label={lang === "en" ? "Principle" : "Princípio"}
-      className="relative text-white lg:min-h-[220vh]"
+      className="relative text-white lg:min-h-screen"
     >
       {/* fundo preto abaixo da lua viajante (-z-[2] < -z-[1]) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-black" />

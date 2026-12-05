@@ -27,10 +27,17 @@ export function useGuidedScroll(zones: GuidedZone[], enabled: boolean) {
     if (!enabled) return;
     let frame = 0;
     let busy = false;
+    // depois de um deslize, o resto do mesmo gesto (inércia do trackpad, roda
+    // ainda girando) não pode disparar a parada seguinte: só um gesto novo,
+    // depois de uma pausa na roda, conta
+    let settling = false;
+    let lastWheel = 0;
+    const QUIET_MS = 180;
 
     const stop = () => {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
+      if (busy) settling = true;
       busy = false;
     };
 
@@ -51,9 +58,19 @@ export function useGuidedScroll(zones: GuidedZone[], enabled: boolean) {
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return; // zoom do navegador
+      const now = performance.now();
+      const gap = now - lastWheel;
+      lastWheel = now;
       if (busy) {
         e.preventDefault();
         return;
+      }
+      if (settling) {
+        if (gap < QUIET_MS) {
+          e.preventDefault();
+          return;
+        }
+        settling = false;
       }
       const y = window.scrollY;
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
@@ -76,6 +93,7 @@ export function useGuidedScroll(zones: GuidedZone[], enabled: boolean) {
 
     const interrupt = () => {
       if (busy) stop();
+      settling = false;
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });

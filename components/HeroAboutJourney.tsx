@@ -265,8 +265,11 @@ export default function HeroAboutJourney({
     () => [
       { from: topoContainerPx, to: aboutStopPx, ms: 800 },
       { from: aboutStopPx, to: anchors.st, ms: 900 },
+      // saída da faixa: um gesto leva até a seção seguinte, e voltando de lá
+      // a faixa para inteira na tela antes de seguir para o Sobre
+      { from: anchors.st, to: anchors.st + principioAlturaPx, ms: 700 },
     ],
-    [topoContainerPx, aboutStopPx, anchors.st],
+    [topoContainerPx, aboutStopPx, anchors.st, principioAlturaPx],
   );
   useGuidedScroll(guidedZones, finaleOn);
 
