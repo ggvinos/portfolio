@@ -47,13 +47,11 @@ export type FinaleAnchors = {
 /** Giro final (em % de backgroundPositionX), o mesmo da lua estática da faixa. */
 // -350% deixa o lado visível (mares escuros, como na referência) de frente
 export const FINAL_SPIN = -350;
-/** Quanto a lua escurece na faixa preta (opacidade do disco preto por cima). */
-export const FINAL_SHADE = 0.42;
-/** Tamanho e centro finais, os mesmos que a faixa usa em CSS (62% / 80vh, top 55%). */
+/** Tamanho e centro finais, os mesmos que a faixa usa em CSS (min(62%, 99vh), top 52%). */
 export const finalMoon = (vw: number, vh: number) => ({
-  d: Math.min(0.62 * vw, 0.8 * vh),
+  d: Math.min(0.62 * vw, 0.99 * vh),
   cx: vw / 2,
-  cy: 0.55 * vh,
+  cy: 0.52 * vh,
 });
 
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -146,8 +144,8 @@ export default function MoonFinale({
   const opacity = useTransform([rawY, scrollY, version], ([r, s]: number[]) =>
     r >= a.current.sh && s < a.current.st ? 1 : 0,
   );
-  // profundidade: escurece até o tom da faixa enquanto se aproxima
-  const shade = useTransform([scrollY, version], ([s]: number[]) => FINAL_SHADE * finaleState(s, a.current).travel);
+  // a luz passa do "dia" (igual à lua do Sobre) para a da faixa preta
+  const look = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).travel);
   // giro contínuo da passagem até a chegada, terminando no giro fixo da faixa
   const spin = useTransform([scrollY, version], ([s]: number[]) => {
     const f = a.current;
@@ -165,7 +163,7 @@ export default function MoonFinale({
         className="absolute left-0 top-0"
         style={{ width: D, height: D, x, y, scale, opacity, transformOrigin: "50% 50%", willChange: "transform, opacity" }}
       >
-        <MoonSphere size={D} spin={spin} shade={shade} />
+        <MoonSphere size={D} spin={spin} look={look} />
       </motion.div>
     </div>
   );

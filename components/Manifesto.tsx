@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMotionValue } from "motion/react";
 import { useLanguage } from "@/lib/context";
 import MoonSphere from "@/components/MoonSphere";
-import { FINAL_SHADE, FINAL_SPIN } from "@/components/MoonFinale";
+import { FINAL_SPIN } from "@/components/MoonFinale";
 
 /**
  * Princípio de trabalho, numa faixa SEMPRE preta. A lua desta faixa é
@@ -16,12 +16,16 @@ import { FINAL_SHADE, FINAL_SPIN } from "@/components/MoonFinale";
  * o usuário lê, e depois tudo rola embora com a página.
  */
 
-// estrelas fixas (posições determinísticas, arredondadas para hidratar igual)
-const STARS = Array.from({ length: 70 }, (_, i) => {
+// estrelas fixas (posições determinísticas, arredondadas para hidratar igual):
+// muitas e pequenas, poucas maiores, como na referência
+const STARS = Array.from({ length: 170 }, (_, i) => {
   const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
   const q = (v: number) => Math.round(v * 100) / 100;
-  return { x: q(r(1) * 100), y: q(r(2) * 100), s: r(3) < 0.15 ? 1.6 : 0.9, o: q(0.25 + r(4) * 0.55) };
+  const big = r(3) < 0.08;
+  return { x: q(r(1) * 100), y: q(r(2) * 100), s: big ? 1.3 : q(0.5 + r(5) * 0.4), o: q(big ? 0.85 : 0.2 + r(4) * 0.5) };
 });
+// raio da lua da faixa (metade de min(62%, 99vh)); as estrelas não aparecem sobre ela
+const MOON_R = "min(31vw, 49.5vh)";
 
 function Cross({ className }: { className: string }) {
   return (
@@ -65,6 +69,7 @@ export default function Manifesto() {
   const ref = useRef<HTMLElement>(null);
   useDarkHeader(ref);
   const still = useMotionValue(FINAL_SPIN);
+  const full = useMotionValue(1);
   // a Moon trabalha em px: mede o espaço da lua e repassa o diâmetro
   const slot = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(0);
@@ -87,6 +92,21 @@ export default function Manifesto() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-black" />
 
       <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden py-24 lg:sticky lg:top-0 lg:h-screen lg:py-0">
+        {/* céu estrelado, atrás da lua */}
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          style={{
+            WebkitMaskImage: `radial-gradient(circle at 50% 52%, transparent 0, transparent ${MOON_R}, #000 calc(${MOON_R} + 2px))`,
+            maskImage: `radial-gradient(circle at 50% 52%, transparent 0, transparent ${MOON_R}, #000 calc(${MOON_R} + 2px))`,
+          }}
+        >
+          {STARS.map((st, i) => (
+            <circle key={i} cx={`${st.x}%`} cy={`${st.y}%`} r={st.s} fill="#fff" opacity={st.o} />
+          ))}
+        </svg>
+
         {/* lua estática da faixa: mesmo tamanho e centro que a MoonFinale usa na chegada */}
         <div
           ref={slot}
@@ -94,21 +114,16 @@ export default function Manifesto() {
           data-moon-slot
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
           style={{
-            top: "55%",
-            width: "min(62%, 80vh)",
+            top: "52%",
+            width: "min(62%, 99vh)",
             aspectRatio: "1",
           }}
         >
-          {size > 0 && <MoonSphere size={size} spin={still} shade={FINAL_SHADE} />}
+          {size > 0 && <MoonSphere size={size} spin={still} look={full} />}
         </div>
 
-        {/* céu: estrelas, cruzes e "scroll" */}
+        {/* cruzes e "scroll", por cima da lua */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ color: "rgba(255,255,255,0.45)" }}>
-          <svg className="absolute inset-0 h-full w-full" focusable="false">
-            {STARS.map((st, i) => (
-              <circle key={i} cx={`${st.x}%`} cy={`${st.y}%`} r={st.s} fill="#fff" opacity={st.o} />
-            ))}
-          </svg>
           <Cross className="left-[15%] top-[61%] hidden lg:block" />
           <Cross className="right-[8%] top-[61%] hidden lg:block" />
           <div className="absolute bottom-0 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 lg:flex">

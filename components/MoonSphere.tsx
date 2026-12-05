@@ -3,33 +3,32 @@
 import { motion, type MotionValue, useTransform } from "motion/react";
 
 /**
- * A lua grande da faixa preta (e da viagem até ela): a mesma textura da
- * `Moon` deslizando dentro do disco, com luz e sombra que deixam claro que é
- * uma esfera:
+ * A lua grande da faixa preta (e da viagem até ela). A textura é a mesma da
+ * `Moon`, deslizando dentro do disco. Por cima, dois conjuntos de luz que se
+ * cruzam pela opacidade (`look`, de 0 a 1):
  *
- * - halo difuso fora do disco (luz espalhada pela borda, lê como volume
- *   contra o preto);
- * - borda do disco suavizada por máscara (sem recorte duro);
- * - luz forte vindo de cima à esquerda e terminador escuro no lado oposto;
- * - fio de luz na borda iluminada e limbo escurecendo para fora.
+ * - 0, "dia": o mesmo sombreamento da `Moon` (luz de cima à esquerda), para a
+ *   passagem vinda do Sobre não ter salto;
+ * - 1, "faixa preta" (referência dele): disco escuro no centro, borda acesa
+ *   (luz rasante contornando a esfera), brilho vindo de cima à direita e halo
+ *   claro fora da borda contra o céu preto.
  *
- * Desempenho (medido): só `transform` e `opacity` mudam por quadro. O giro é
- * um `translateX` da faixa de textura e o escurecimento é a opacidade de um
- * disco preto. Nada de `filter`, `background-position` ou `box-shadow inset`
- * animados. É desenhada no tamanho final e só reduzida por `scale`.
+ * Desempenho (medido): só `transform` e `opacity` mudam por quadro, cada
+ * conjunto de luz em camada própria. O giro é `translateX` da faixa de
+ * textura; nada de `filter`, `background-position` ou `box-shadow inset`
+ * animados. Desenhada no tamanho final e só reduzida por `scale`.
  *
- * `spin` usa a unidade da `Moon` (backgroundPositionX em %), para a passagem
- * entre as duas não ter salto.
+ * `spin` usa a unidade da `Moon` (backgroundPositionX em %).
  */
 export default function MoonSphere({
   size,
   spin,
-  shade,
+  look,
   texture = "/textures/moon-3k.webp",
 }: {
   size: number;
   spin: MotionValue<number>;
-  shade: MotionValue<number> | number;
+  look: MotionValue<number>;
   texture?: string;
 }) {
   // backgroundPositionX p% numa imagem 2x mais larga que o disco desloca a
@@ -39,35 +38,27 @@ export default function MoonSphere({
     const o = ((((-p / 100) * size) % period) + period) % period;
     return o - period;
   });
-  const halo = 0.16 * size;
+  const day = useTransform(look, (v) => 1 - v);
+  const halo = 0.14 * size;
+  const edge = (100 * size) / (size + 2 * halo); // borda do disco, em % do raio do halo
   return (
     <div aria-hidden="true" className="absolute inset-0" style={{ width: size, height: size }}>
-      {/* halo: luz espalhada em volta da borda (fora do disco) */}
-      <div
+      {/* halo: luz espalhada fora da borda, visível contra o céu preto */}
+      <motion.div
         className="pointer-events-none absolute rounded-full"
         style={{
           inset: -halo,
-          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${(100 * size) / (size + 2 * halo) - 4}%, rgba(225,225,225,0.16) ${(100 * size) / (size + 2 * halo)}%, rgba(225,225,225,0.05) ${(100 * size) / (size + 2 * halo) + 7}%, rgba(225,225,225,0) 100%)`,
+          opacity: look,
+          willChange: "opacity",
+          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
         }}
       />
-      {/* sombra projetada (aparece sobre o fundo claro do Sobre no começo da viagem) */}
-      <div
-        className="pointer-events-none absolute rounded-full"
-        style={{
-          left: "8%",
-          right: "8%",
-          top: "18%",
-          bottom: "-10%",
-          background: "radial-gradient(closest-side, rgba(0,0,0,0.28), rgba(0,0,0,0))",
-          filter: `blur(${0.06 * size}px)`,
-        }}
-      />
-      {/* disco: máscara radial com borda suave no lugar de um recorte duro */}
+      {/* disco: máscara radial com borda suave */}
       <div
         className="absolute inset-0"
         style={{
-          WebkitMaskImage: "radial-gradient(circle closest-side, #000 97.6%, transparent 100%)",
-          maskImage: "radial-gradient(circle closest-side, #000 97.6%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(circle closest-side, #000 98.8%, transparent 100%)",
+          maskImage: "radial-gradient(circle closest-side, #000 98.8%, transparent 100%)",
           isolation: "isolate",
         }}
       >
@@ -84,32 +75,49 @@ export default function MoonSphere({
             willChange: "transform",
           }}
         />
-        {/* luz principal (cima/esquerda) e terminador no lado oposto */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.07) 16%, rgba(0,0,0,0) 32%, rgba(0,0,0,0.3) 52%, rgba(0,0,0,0.72) 72%, rgba(0,0,0,0.94) 92%)",
-          }}
-        />
-        {/* limbo: a borda escurece porque ali a superfície está de perfil */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.18) 78%, rgba(0,0,0,0.5) 93%, rgba(0,0,0,0.78) 100%)",
-          }}
-        />
-        {/* fio de luz na borda iluminada */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 60% 62%, rgba(255,255,255,0) 63%, rgba(255,255,255,0.16) 69%, rgba(255,255,255,0) 72%)",
-          }}
-        />
-        {/* profundidade: escurece até o tom da faixa preta */}
-        <motion.div className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: shade }} />
+
+        {/* luz "dia": a mesma da Moon */}
+        <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: day, willChange: "opacity" }}>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.05) 18%, rgba(0,0,0,0) 34%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0.58) 78%, rgba(0,0,0,0.88) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.16) 80%, rgba(0,0,0,0.42) 94%, rgba(0,0,0,0.62) 100%)",
+            }}
+          />
+        </motion.div>
+
+        {/* luz "faixa preta": centro escuro, borda acesa, brilho de cima à direita */}
+        <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: look, willChange: "opacity" }}>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 46% 56%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.84) 34%, rgba(0,0,0,0.66) 62%, rgba(0,0,0,0.36) 84%, rgba(0,0,0,0.16) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 80% 12%, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0.05) 26%, rgba(255,255,255,0) 46%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle closest-side, rgba(255,255,255,0) 88%, rgba(255,255,255,0.06) 95%, rgba(255,255,255,0.16) 99.2%, rgba(255,255,255,0.08) 100%)",
+            }}
+          />
+        </motion.div>
       </div>
     </div>
   );
