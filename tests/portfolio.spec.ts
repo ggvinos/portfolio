@@ -384,3 +384,63 @@ test("dark theme is accessible and has no horizontal overflow", async ({ browser
     await context.close();
   }
 });
+
+test("moon handoff at About is seamless under a fast guided scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(4000); // entrada da lua
+  const r = await page.evaluate(async () => {
+    const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
+    const center = (el: Element | null) => {
+      const b = el?.getBoundingClientRect();
+      return b ? b.top + b.height / 2 : null;
+    };
+    const scrollMoon = document.querySelector("[data-scroll-moon]") as HTMLElement;
+    const surface = scrollMoon.querySelector("[data-moon-surface]");
+    const finale = document.querySelector("[data-moon-finale] > div");
+    const rec: { y: number; a: number | null; b: number | null; hidden: boolean }[] = [];
+    let on = true;
+    const loop = () => {
+      rec.push({
+        y: window.scrollY,
+        a: center(surface),
+        b: center(finale),
+        hidden: getComputedStyle(scrollMoon).visibility === "hidden",
+      });
+      if (on) requestAnimationFrame(loop);
+    };
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await sleep(500);
+    requestAnimationFrame(loop);
+    for (let i = 0; i < 15; i++) {
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY: 60, cancelable: true }));
+      await sleep(60);
+    }
+    await sleep(2500);
+    on = false;
+    const i = rec.findIndex((x) => x.hidden);
+    // O defeito era a lua da viagem continuar andando depois de a página
+    // parar (presa à mola, atrasada em relação ao scroll real). Mede isso:
+    // a partir de 3 quadros depois que o scroll estabilizou, a lua já tem de
+    // estar no lugar final. (Comparar com o scroll no meio do deslize não
+    // serve: a transformação sempre anda um quadro atrás do scrollY lido.)
+    const n = rec.length - 1;
+    let s = n;
+    while (s > 0 && Math.abs(rec[s - 1].y - rec[n].y) < 0.5) s--;
+    const settle = Math.abs((rec[Math.min(s + 3, n)].b ?? 0) - (rec[n].b ?? 0));
+    return {
+      handoff: i,
+      gap: Math.abs((rec[i].a ?? 0) - (rec[i].b ?? 0)),
+      settle,
+      finalY: rec[n].y,
+    };
+  });
+  expect(r.handoff).toBeGreaterThan(0);
+  expect(r.finalY).toBeGreaterThan(900); // chegou à parada do Sobre
+  // Guarda principal: depois de a página parar, a lua já está no lugar.
+  expect.soft(r.settle, "a lua continuou andando depois de a página parar").toBeLessThanOrEqual(3);
+  // As duas luas coincidem na troca. Folga de 16px: o passo por quadro nesse
+  // ponto cresce com a carga da máquina (a lua da viagem anda um quadro atrás).
+  expect.soft(r.gap, "lacuna entre as duas luas na troca").toBeLessThanOrEqual(16);
+});

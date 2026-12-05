@@ -62,13 +62,19 @@ const easeIO = (t: number) =>
   t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function finaleState(s: number, f: FinaleAnchors) {
+/**
+ * `s` é o scroll suavizado (mola) e move só a viagem. `raw` é o scroll real e
+ * move a subida junto com a bio: essa parte tem de andar exatamente com a
+ * página, senão, num deslize rápido, a mola atrasa e a lua aparece mais
+ * embaixo da lua do Sobre e depois "pula" para o lugar certo.
+ */
+export function finaleState(s: number, f: FinaleAnchors, raw: number = s) {
   const end = finalMoon(f.vw, f.vh);
   if (s >= f.st) return { cx: end.cx, cy: end.cy, d: end.d, travel: 1, on: false };
   // antes da partida (inclusive antes da passagem) a lua fica exatamente onde a
   // lua do Sobre assentou: qualquer atraso da mola não a tira do lugar
   // acompanha a bio: sobe junto até ela colar no topo, depois fica parada
-  const ay = f.ay - Math.min(Math.max(s - f.sh, 0), f.stick);
+  const ay = f.ay - Math.min(Math.max(raw - f.sh, 0), f.stick);
   if (s <= f.sa) return { cx: f.ax, cy: ay, d: f.d0, travel: 0, on: s >= f.sh };
   const t = easeIO((s - f.sa) / Math.max(1, f.st - f.sa));
   return {
@@ -140,8 +146,8 @@ export default function MoonFinale({
   useMotionValueEvent(scrollY, "change", (s) => publish(s, a.current));
 
   const D = finalMoon(anchors.vw, anchors.vh).d;
-  const x = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cx - D / 2);
-  const y = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cy - D / 2);
+  const x = useTransform([scrollY, rawY, version], ([s, r]: number[]) => finaleState(s, a.current, r).cx - D / 2);
+  const y = useTransform([scrollY, rawY, version], ([s, r]: number[]) => finaleState(s, a.current, r).cy - D / 2);
   const scale = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).d / D);
   // aparece no mesmo quadro em que a lua do Sobre some (scroll real) e só sai
   // quando a viagem suavizada chega e a lua da faixa assume
