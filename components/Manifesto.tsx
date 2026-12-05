@@ -24,8 +24,9 @@ const STARS = Array.from({ length: 170 }, (_, i) => {
   const big = r(3) < 0.08;
   return { x: q(r(1) * 100), y: q(r(2) * 100), s: big ? 1.3 : q(0.5 + r(5) * 0.4), o: q(big ? 0.85 : 0.2 + r(4) * 0.5) };
 });
-// raio da lua da faixa (metade de min(62%, 99vh)); as estrelas não aparecem sobre ela
-const MOON_R = "min(31vw, 49.5vh)";
+// raio da lua da faixa (metade da largura do slot, por breakpoint, em --moon-r);
+// as estrelas não aparecem sobre ela. Em lg+ precisa bater com finalMoon.
+const MOON_R = "var(--moon-r)";
 
 function Cross({ className }: { className: string }) {
   return (
@@ -91,7 +92,7 @@ export default function Manifesto() {
       {/* fundo preto abaixo da lua viajante (-z-[2] < -z-[1]) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-black" />
 
-      <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden py-24 lg:sticky lg:top-0 lg:h-screen lg:py-0">
+      <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden py-24 [--moon-r:min(47vw,40svh)] lg:sticky lg:top-0 lg:h-screen lg:py-0 lg:[--moon-r:min(31vw,49.5vh)]">
         {/* céu estrelado, atrás da lua */}
         <svg
           aria-hidden="true"
@@ -112,12 +113,8 @@ export default function Manifesto() {
           ref={slot}
           aria-hidden="true"
           data-moon-slot
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
-          style={{
-            top: "52%",
-            width: "min(62%, 99vh)",
-            aspectRatio: "1",
-          }}
+          className="pointer-events-none absolute left-1/2 aspect-square w-[calc(2*var(--moon-r))] -translate-x-1/2 lg:w-[min(62%,99vh)] -translate-y-1/2"
+          style={{ top: "52%" }}
         >
           {size > 0 && <MoonSphere size={size} spin={still} look={full} />}
         </div>
@@ -133,7 +130,17 @@ export default function Manifesto() {
         </div>
 
         <div aria-hidden="true" className="relative mx-auto mb-10 h-14 w-px bg-gradient-to-b from-transparent to-white/40" />
-        <div className="relative mx-auto max-w-5xl px-6 text-center">
+        <div className="relative isolate mx-auto max-w-5xl px-6 text-center">
+          {/* esfumado preto atrás do texto: separa a frase da textura da lua */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-6 -inset-y-12 -z-10 opacity-70 sm:-inset-x-16 sm:-inset-y-24 sm:opacity-100"
+            style={{
+              background:
+                "radial-gradient(closest-side, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.7) 40%, rgba(0,0,0,0.38) 72%, rgba(0,0,0,0) 100%)",
+              filter: "blur(18px)",
+            }}
+          />
           <p className="mb-8 flex items-center justify-center gap-4 font-mono text-xs uppercase tracking-[0.3em] text-white/70">
             <span aria-hidden="true" className="h-px w-10 bg-white/30" />
             // {lang === "en" ? "principle" : "princípio"}
