@@ -15,6 +15,7 @@
    --bg-deep      fundo da faixa "princípio" (preto no claro, igual à página no escuro)
    --stars        opacidade do céu estrelado fixo (só aparece no escuro)
    --moon-base    quanto do halo/borda acesa as luas já têm antes da faixa preta
+   --moon-bright  brilho da textura das luas (mais claras no escuro)
    --halo         opacidade do halo das luas estáticas do Hero
    --card         fundo sutil dos cartões do Sobre (só no escuro)
    --img-dim      brilho das capturas de tela claras (menos ofuscante no escuro) */
@@ -37,6 +38,7 @@
   --selection: rgba(0, 0, 0, 0.12);
   --stars: 0;
   --moon-base: 0;
+  --moon-bright: 1;
   --halo: 0;
   --card: transparent;
   --img-dim: 1;
@@ -61,6 +63,7 @@
   --selection: rgba(255, 255, 255, 0.22);
   --stars: 1;
   --moon-base: 0.9;
+  --moon-bright: 1.32;
   --halo: 1;
   --card: rgba(255, 255, 255, 0.035);
   --img-dim: 0.8;
@@ -86,6 +89,7 @@
     --selection: rgba(255, 255, 255, 0.22);
     --stars: 1;
     --moon-base: 0.9;
+    --moon-bright: 1.32;
     --halo: 1;
     --card: rgba(255, 255, 255, 0.035);
     --img-dim: 0.8;

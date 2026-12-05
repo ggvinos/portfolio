@@ -69,7 +69,7 @@ export default function Moon({
           width: size + 2 * halo,
           height: size + 2 * halo,
           opacity: "var(--moon-base)",
-          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(240,240,240,0.34) ${edge}%, rgba(225,225,225,0.12) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
         }}
       />
     <div
@@ -99,7 +99,7 @@ export default function Moon({
           backgroundPositionY: "center",
           // a foto vem plana e clara demais; um empurrao de contraste faz
           // as crateras devolverem relevo quando o sombreado entra por cima
-          filter: "contrast(1.12) brightness(0.96) saturate(0.85)",
+          filter: "contrast(1.12) brightness(calc(0.96 * var(--moon-bright))) saturate(0.85)",
         }}
       />
       {/* Sombreamento principal: RADIAL, centrado na fonte de luz (canto

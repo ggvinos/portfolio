@@ -56,7 +56,7 @@ export default function MoonSphere({
           inset: -halo,
           opacity: lit,
           willChange: "opacity",
-          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+          background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(240,240,240,0.34) ${edge}%, rgba(225,225,225,0.12) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
         }}
       />
       {/* disco: máscara radial com borda suave */}
@@ -77,7 +77,7 @@ export default function MoonSphere({
             backgroundImage: `url(${texture})`,
             backgroundRepeat: "repeat-x",
             backgroundSize: "auto 100%",
-            filter: "contrast(1.12) brightness(0.96)",
+            filter: "contrast(1.12) brightness(calc(0.96 * var(--moon-bright)))",
             willChange: "transform",
           }}
         />

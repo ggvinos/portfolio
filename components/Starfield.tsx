@@ -10,12 +10,12 @@
 const STARS = Array.from({ length: 340 }, (_, i) => {
   const r = (n: number) => ((Math.sin(i * 91.3458 + n * 47.853) * 24634.6345) % 1 + 1) % 1;
   const q = (v: number) => Math.round(v * 100) / 100;
-  const big = r(3) < 0.07;
+  const big = r(3) < 0.13;
   return {
     x: q(r(1) * 100),
     y: q(r(2) * 100),
-    s: big ? 1.25 : q(0.45 + r(5) * 0.45),
-    o: q(big ? 0.8 : 0.18 + r(4) * 0.5),
+    s: big ? 1.7 : q(0.45 + r(5) * 0.5),
+    o: q(big ? 1 : 0.24 + r(4) * 0.56),
   };
 });
 

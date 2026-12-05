@@ -105,7 +105,7 @@ function MoonHalo() {
       style={{
         inset: "-14%",
         opacity: "var(--halo)",
-        background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(235,235,235,0.2) ${edge}%, rgba(220,220,220,0.07) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
+        background: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${edge - 3}%, rgba(240,240,240,0.34) ${edge}%, rgba(225,225,225,0.12) ${edge + 1.6}%, rgba(200,200,200,0.025) ${edge + 6}%, rgba(200,200,200,0) 100%)`,
       }}
     />
   );
@@ -133,7 +133,7 @@ function MoonTopRight() {
         alt=""
         fill
         sizes="(min-width: 768px) 27vw, 1px"
-        className="select-none object-contain"
+        className="select-none object-contain [filter:brightness(var(--moon-bright))]"
         priority
       />
     </div>
@@ -164,7 +164,7 @@ function MoonBottomLeft() {
         alt=""
         fill
         sizes="(max-width: 1023px) 64vw, 1px"
-        className="select-none object-contain"
+        className="select-none object-contain [filter:brightness(var(--moon-bright))]"
       />
     </div>
   );

@@ -21,8 +21,8 @@ import { FINAL_SPIN } from "@/components/MoonFinale";
 const STARS = Array.from({ length: 170 }, (_, i) => {
   const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
   const q = (v: number) => Math.round(v * 100) / 100;
-  const big = r(3) < 0.08;
-  return { x: q(r(1) * 100), y: q(r(2) * 100), s: big ? 1.3 : q(0.5 + r(5) * 0.4), o: q(big ? 0.85 : 0.2 + r(4) * 0.5) };
+  const big = r(3) < 0.13;
+  return { x: q(r(1) * 100), y: q(r(2) * 100), s: big ? 1.7 : q(0.5 + r(5) * 0.4), o: q(big ? 1 : 0.2 + r(4) * 0.5) };
 });
 // raio da lua da faixa (metade da largura do slot, por breakpoint, em --moon-r);
 // as estrelas não aparecem sobre ela. Em lg+ precisa bater com finalMoon.
