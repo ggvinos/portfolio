@@ -14,9 +14,24 @@ export const GLOW_EXTENT = 0.34;
 /** Posição da borda do disco dentro do halo, em % do raio do halo. */
 export const GLOW_EDGE = 100 / (1 + 2 * GLOW_EXTENT);
 
-/** Gradiente do halo (a caixa que o recebe tem a lua no centro). */
-export const GLOW_GRADIENT = (() => {
+/**
+ * Gradiente do halo (a caixa que o recebe tem o astro no centro). Sem
+ * argumento é o cinza das luas; com `tint` (R, G, B) é uma luz de uma cor só,
+ * como a atmosfera azulada da Terra.
+ */
+export function glowGradient(tint?: [number, number, number]) {
   const e = GLOW_EDGE;
   const p = (v: number) => Math.round(v * 100) / 100;
-  return `radial-gradient(circle closest-side, rgba(255,255,255,0) ${p(e - 3)}%, rgba(245,245,245,0.42) ${p(e)}%, rgba(238,238,238,0.26) ${p(e + 2.5)}%, rgba(228,228,228,0.14) ${p(e + 8)}%, rgba(218,218,218,0.07) ${p(e + 16)}%, rgba(208,208,208,0.03) ${p(e + 26)}%, rgba(200,200,200,0) 100%)`;
-})();
+  const grays = [245, 238, 228, 218, 208, 200];
+  const alphas = [0.42, 0.26, 0.14, 0.07, 0.03, 0];
+  const at = [e, e + 2.5, e + 8, e + 16, e + 26, 100];
+  const color = (i: number) => (tint ? tint.join(",") : `${grays[i]},${grays[i]},${grays[i]}`);
+  const stops = at.map((pos, i) => `rgba(${color(i)},${alphas[i]}) ${p(pos)}%`).join(", ");
+  return `radial-gradient(circle closest-side, rgba(${tint ? tint.join(",") : "255,255,255"},0) ${p(e - 3)}%, ${stops})`;
+}
+
+/** Halo cinza das luas. */
+export const GLOW_GRADIENT = glowGradient();
+
+/** Halo azulado da atmosfera da Terra. */
+export const EARTH_GLOW_GRADIENT = glowGradient([120, 170, 255]);

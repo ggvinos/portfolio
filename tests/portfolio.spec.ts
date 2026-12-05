@@ -444,3 +444,23 @@ test("moon handoff at About is seamless under a fast guided scroll", async ({ pa
   // ponto cresce com a carga da máquina (a lua da viagem anda um quadro atrás).
   expect.soft(r.gap, "lacuna entre as duas luas na troca").toBeLessThanOrEqual(16);
 });
+
+test("hero shows the Earth top-right from md up, in both themes, and hides it on phones", async ({ browser }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    const wide = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });
+    const page = await wide.newPage();
+    await page.goto("http://127.0.0.1:3108/");
+    const earth = page.locator('img[src*="earth-right"]');
+    await expect(earth).toBeVisible();
+    await expect.poll(() => earth.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    // a lua de cima foi substituída: nenhuma imagem dela sobra na página
+    await expect(page.locator('img[src*="moon-right"]')).toHaveCount(0);
+    await wide.close();
+  }
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const mobile = await phone.newPage();
+  await mobile.goto("http://127.0.0.1:3108/");
+  await expect(mobile.locator('img[src*="earth-right"]')).toBeHidden();
+  expect(await mobile.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await phone.close();
+});

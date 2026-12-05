@@ -5,14 +5,14 @@ import Image from "next/image";
 import { useParallax } from "@/hooks/useScrollFx";
 import OrbitRings from "@/components/OrbitRings";
 import TechMarks from "@/components/TechMarks";
-import { GLOW_EXTENT, GLOW_GRADIENT } from "@/lib/moonGlow";
+import { EARTH_GLOW_GRADIENT, GLOW_EXTENT, GLOW_GRADIENT } from "@/lib/moonGlow";
 
 /**
- * Decoração do Hero: a lua do canto superior direito (foto real da NASA,
- * asset independente), órbitas e marcas técnicas em SVG, meteoros e
- * sparkles. A lua inferior esquerda ligada ao scroll vive em
- * HeroAboutJourney; abaixo de lg ela é substituída por uma versão estática
- * aqui. Tudo em cinza puro.
+ * Decoração do Hero: a Terra do canto superior direito (foto real da NASA,
+ * asset independente; a única parte colorida da página), órbitas e marcas
+ * técnicas em SVG, meteoros e sparkles. A lua inferior esquerda ligada ao
+ * scroll vive em HeroAboutJourney; abaixo de lg ela é substituída por uma
+ * versão estática aqui. O resto é cinza puro.
  */
 
 function Meteor({
@@ -96,8 +96,8 @@ function Sparkle({
   );
 }
 
-/** Halo claro fora da borda da lua (tema escuro; --halo é 0 no claro). */
-function MoonHalo() {
+/** Halo claro fora da borda do astro (tema escuro; --halo é 0 no claro). */
+function MoonHalo({ gradient = GLOW_GRADIENT }: { gradient?: string }) {
   return (
     <div
       aria-hidden="true"
@@ -105,14 +105,14 @@ function MoonHalo() {
       style={{
         inset: `${-GLOW_EXTENT * 100}%`,
         opacity: "var(--halo)",
-        background: GLOW_GRADIENT,
+        background: gradient,
       }}
     />
   );
 }
 
-/** Lua superior direita: parcialmente fora da tela, deriva devagar com o scroll. */
-function MoonTopRight() {
+/** Terra superior direita: parcialmente fora da tela, deriva devagar com o scroll. */
+function EarthTopRight() {
   const drift = useParallax<HTMLDivElement>(0.04);
   return (
     <div
@@ -127,13 +127,13 @@ function MoonTopRight() {
       }}
     >
       <OrbitRings variant="right" />
-      <MoonHalo />
+      <MoonHalo gradient={EARTH_GLOW_GRADIENT} />
       <Image
-        src="/space/moon-right.webp"
+        src="/space/earth-right.webp"
         alt=""
         fill
         sizes="(min-width: 768px) 27vw, 1px"
-        className="select-none object-contain [filter:brightness(var(--moon-bright))]"
+        className="select-none object-contain"
         priority
       />
     </div>
@@ -197,7 +197,7 @@ export default function HeroAtmosphere() {
       aria-hidden="true"
       className="absolute inset-0 z-0 overflow-hidden"
     >
-      <MoonTopRight />
+      <EarthTopRight />
       <MoonBottomLeft />
       <TechMarks />
 

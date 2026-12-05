@@ -2,7 +2,6 @@ Imagens da Lua: NASA Scientific Visualization Studio / Goddard Space Flight Cent
 renderizadas a partir de dados do Lunar Reconnaissance Orbiter (LRO).
 Fonte: NASA Image and Video Library (images.nasa.gov)
   moon-left.webp   <- GSFC_20171208_Archive_e001862 (Waxing Gibbous)
-  moon-right.webp  <- GSFC_20171208_Archive_e001859 (Third Quarter)
 Uso permitido; a NASA nao endossa este site. Recortadas em disco, convertidas para
 escala de cinza e exportadas em WebP com transparencia.
 
@@ -10,3 +9,9 @@ Texturas da lua que gira (public/textures/moon-2k.webp e moon-3k.webp):
 NASA Scientific Visualization Studio, CGI Moon Kit (svs.gsfc.nasa.gov/4720):
 albedo LROC WAC (lroc_color_poles_4k.tif) combinado com sombreamento calculado
 a partir do relevo LOLA (ldem_16_uint.tif), em escala de cinza.
+
+Terra do Hero (public/space/earth-right.webp):
+"Blue Marble 2012" (GSFC_20171208_Archive_e001386), imagem do hemisferio ocidental
+feita com o instrumento VIIRS do satelite Suomi NPP. NASA Goddard Space Flight Center,
+NASA Image and Video Library (images.nasa.gov). Recortada em disco, com borda suave,
+e exportada em WebP com transparencia (900 px). Uso permitido; a NASA nao endossa este site.

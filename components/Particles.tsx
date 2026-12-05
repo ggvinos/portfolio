@@ -22,12 +22,21 @@ export default function Particles({
     let width = 0;
     let height = 0;
     let stars: { x: number; y: number; size: number; speed: number }[] = [];
+    // cor vem dos tokens do tema (--particle-rgb / --particle-alpha): escuras no
+    // claro, claras no escuro
+    let color = "rgba(20,20,20,.22)";
+    const readColor = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const rgb = cs.getPropertyValue("--particle-rgb").trim();
+      const alpha = cs.getPropertyValue("--particle-alpha").trim();
+      if (rgb && alpha) color = `rgba(${rgb}, ${alpha})`;
+    };
     const draw = (time: number) => {
       frame = 0;
       const delta = Math.min(32, time - last || 16) / 16;
       last = time;
       context.clearRect(0, 0, width, height);
-      context.fillStyle = "rgba(20,20,20,.22)";
+      context.fillStyle = color;
       for (const star of stars) {
         if (!reduced.matches) star.y = (star.y + star.speed * delta) % height;
         context.beginPath();
@@ -67,9 +76,16 @@ export default function Particles({
     sizing.observe(element);
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    const themeWatch = new MutationObserver(() => {
+      readColor();
+      sync();
+    });
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    readColor();
     resize();
     return () => {
       cancelAnimationFrame(frame);
+      themeWatch.disconnect();
       observer.disconnect();
       sizing.disconnect();
       reduced.removeEventListener("change", sync);
