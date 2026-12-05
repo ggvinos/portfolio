@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import Moon from "@/components/Moon";
 import OrbitRings from "@/components/OrbitRings";
+import { useGuidedScroll } from "@/hooks/useGuidedScroll";
 import MoonFinale, { type FinaleAnchors } from "@/components/MoonFinale";
 
 /**
@@ -242,6 +243,18 @@ export default function HeroAboutJourney({
       st: Math.max(sa + 1, principioTopoPx),
     };
   }, [viewport.w, viewport.h, fimPx, principioTopoPx, topoContainerPx, travelPx, centroSobreX, centroSobreY]);
+  // "segura" o scroll nas duas transições da lua (Hero para Sobre e Sobre para
+  // a faixa): com a roda do mouse, a página desliza sozinha pela zona em tempo
+  // fixo, então rolar rápido não pula a animação
+  const guidedZones = useMemo(
+    () => [
+      { from: comecaPx, to: fimPx, ms: 1100 },
+      { from: anchors.sa, to: anchors.st, ms: 1300 },
+    ],
+    [comecaPx, fimPx, anchors.sa, anchors.st],
+  );
+  useGuidedScroll(guidedZones, finaleOn);
+
   // scroll suavizado só para a segunda metade: a roda do mouse anda em degraus
   // de ~100px e, sem mola, a lua grande pulava junto (parecia travada)
   const smoothY = useSpring(scrollY, { stiffness: 210, damping: 34, mass: 0.6 });
