@@ -251,11 +251,14 @@ export default function HeroAboutJourney({
     scrollY.set(window.scrollY);
   }, [finaleOn, anchors.sh, scrollY]);
   // a lua do Sobre some no exato ponto em que a MoonFinale aparece
-  const moonOpacity = useTransform(smoothY, (sc) =>
+  // passagem pelo scroll REAL: a lua do Sobre some e a MoonFinale aparece no
+  // mesmo quadro, no mesmo pixel (com a mola aqui, as duas se desencontravam
+  // e a lua dava saltos no Sobre)
+  const moonOpacity = useTransform(scrollY, (sc) =>
     handoff.current.on && sc >= handoff.current.sh ? 0 : 1,
   );
   // escondida de verdade (sem pintar o giro da textura) depois da passagem
-  const moonVisibility = useTransform(smoothY, (sc) =>
+  const moonVisibility = useTransform(scrollY, (sc) =>
     handoff.current.on && sc >= handoff.current.sh ? "hidden" : "visible",
   );
 
@@ -304,7 +307,7 @@ export default function HeroAboutJourney({
         </div>
       </div>
 
-      {finaleOn && <MoonFinale scrollY={smoothY} anchors={anchors} />}
+      {finaleOn && <MoonFinale scrollY={smoothY} rawY={scrollY} anchors={anchors} />}
 
       <div ref={contentRef} className="relative z-10 col-start-1 row-start-1">
         {children}

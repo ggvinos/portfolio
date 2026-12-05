@@ -64,10 +64,10 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function finaleState(s: number, f: FinaleAnchors) {
   const end = finalMoon(f.vw, f.vh);
-  if (s < f.sh || s >= f.st) {
-    return { cx: end.cx, cy: end.cy, d: end.d, travel: s >= f.st ? 1 : 0, on: false };
-  }
-  if (s <= f.sa) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, on: true };
+  if (s >= f.st) return { cx: end.cx, cy: end.cy, d: end.d, travel: 1, on: false };
+  // antes da partida (inclusive antes da passagem) a lua fica exatamente onde a
+  // lua do Sobre assentou: qualquer atraso da mola não a tira do lugar
+  if (s <= f.sa) return { cx: f.ax, cy: f.ay, d: f.d0, travel: 0, on: s >= f.sh };
   const t = easeIO((s - f.sa) / Math.max(1, f.st - f.sa));
   return {
     cx: lerp(f.ax, end.cx, t),
@@ -107,9 +107,13 @@ function reset() {
 
 export default function MoonFinale({
   scrollY,
+  rawY,
   anchors,
 }: {
+  /** scroll suavizado (mola): move a lua na viagem */
   scrollY: MotionValue<number>;
+  /** scroll real: decide a passagem, no mesmo quadro em que a lua do Sobre some */
+  rawY: MotionValue<number>;
   anchors: FinaleAnchors;
 }) {
   const a = useRef(anchors);
@@ -137,7 +141,11 @@ export default function MoonFinale({
   const x = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cx - D / 2);
   const y = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).cy - D / 2);
   const scale = useTransform([scrollY, version], ([s]: number[]) => finaleState(s, a.current).d / D);
-  const opacity = useTransform([scrollY, version], ([s]: number[]) => (finaleState(s, a.current).on ? 1 : 0));
+  // aparece no mesmo quadro em que a lua do Sobre some (scroll real) e só sai
+  // quando a viagem suavizada chega e a lua da faixa assume
+  const opacity = useTransform([rawY, scrollY, version], ([r, s]: number[]) =>
+    r >= a.current.sh && s < a.current.st ? 1 : 0,
+  );
   // profundidade: escurece até o tom da faixa enquanto se aproxima
   const shade = useTransform([scrollY, version], ([s]: number[]) => FINAL_SHADE * finaleState(s, a.current).travel);
   // giro contínuo da passagem até a chegada, terminando no giro fixo da faixa
