@@ -464,3 +464,31 @@ test("hero shows the Earth top-right from md up, in both themes, and hides it on
   expect(await mobile.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await phone.close();
 });
+
+test("skills are split by how each one is used, in both languages", async ({ page }) => {
+  const groups = async (labels: string[]) => {
+    const out: Record<string, string[]> = {};
+    for (const label of labels) {
+      const col = page.locator("#skills p", { hasText: new RegExp(`^${label}$`, "i") }).locator("xpath=..");
+      await expect(col).toBeVisible();
+      out[label] = (await col.locator("span").allTextContents()).map((x) => x.trim());
+    }
+    return out;
+  };
+  await page.goto("/");
+  const pt = await groups(["No trabalho", "Em projetos próprios", "Em estudo", "Metodologias"]);
+  expect(pt["No trabalho"]).toEqual(expect.arrayContaining(["Cypress", "TypeScript", "Postman", "SQL", "Docker", "Figma"]));
+  expect(pt["Em projetos próprios"]).toEqual(expect.arrayContaining(["Playwright", "pytest", "k6", "Python", "Next.js"]));
+  expect(pt["Em estudo"]).toEqual(["Appium"]);
+  expect(pt["Metodologias"]).toContain("ITIL 4");
+  // nenhuma skill aparece em dois grupos
+  const all = [...pt["No trabalho"], ...pt["Em projetos próprios"], ...pt["Em estudo"]];
+  expect(new Set(all).size).toBe(all.length);
+
+  await page.getByRole("button", { name: "Switch to English" }).click();
+  const en = await groups(["At work", "In my own projects", "Learning", "Methodologies"]);
+  expect(en["Learning"]).toEqual(["Appium"]);
+  // as duas versões listam as mesmas ferramentas
+  expect(en["At work"]).toEqual(pt["No trabalho"]);
+  expect(en["In my own projects"]).toEqual(pt["Em projetos próprios"]);
+});

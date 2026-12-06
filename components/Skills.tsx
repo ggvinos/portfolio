@@ -18,8 +18,8 @@ export default function Skills() {
           ref={ref}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
         >
-          {(Object.entries(t.skills) as [string, readonly string[]][]).map(
-            ([group, items], gi) => (
+          {(t.skills as readonly { label: string; items: readonly string[] }[]).map(
+            ({ label: group, items }, gi) => (
               <div
                 key={group}
                 style={{ transitionDelay: `${gi * 80}ms` }}
