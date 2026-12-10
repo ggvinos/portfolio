@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/lib/context";
 import Particles from "@/components/Particles";
+import AnimatedStars from "@/components/AnimatedStars";
 import HeroAtmosphere from "@/components/HeroAtmosphere";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useScrollRecede } from "@/hooks/useScrollFx";
@@ -128,7 +129,9 @@ export default function Hero() {
       >
         <HeroAtmosphere />
 
-        <Particles className="absolute inset-0 z-[1]" quantity={80} staticity={40} />
+        {/* claro: partículas escuras caindo; escuro: céu estrelado em movimento */}
+        <Particles className="particles-layer absolute inset-0 z-[1]" quantity={80} staticity={40} />
+        <AnimatedStars density={0.8} className="stars-dark-only absolute inset-0 z-[1]" />
 
         <div
           className="hidden md:block absolute top-[72px] left-0 right-0 h-px z-[2] animate-glow"
