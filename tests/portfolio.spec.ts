@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import sharp from "sharp";
 
 for (const width of [320, 390, 768, 1440]) {
   test(`readable layout and project evidence at ${width}px`, async ({
@@ -492,4 +493,21 @@ test("skills are split by how each one is used, in both languages", async ({ pag
   // as duas versões listam as mesmas ferramentas
   expect(en["At work"]).toEqual(pt["No trabalho"]);
   expect(en["In my own projects"]).toEqual(pt["Em projetos próprios"]);
+});
+
+test("share image is a light 1200x630 JPEG and the page points to it", async ({ page, request }) => {
+  await page.goto("/");
+  const ogUrl = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(ogUrl).toMatch(/\/opengraph-image\?[0-9a-f]+$/); // com hash: renova o cache dos apps
+  await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute("content", "image/jpeg");
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogUrl!);
+
+  const res = await request.get(new URL(ogUrl!).pathname + new URL(ogUrl!).search);
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-type"]).toContain("image/jpeg");
+  const body = await res.body();
+  // o WhatsApp só mostra a prévia de forma confiável abaixo de ~300 KB
+  expect(body.length).toBeLessThan(300_000);
+  const meta = await sharp(body).metadata();
+  expect([meta.width, meta.height]).toEqual([1200, 630]);
 });
