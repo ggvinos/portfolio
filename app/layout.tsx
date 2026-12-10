@@ -61,6 +61,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-page text-primary">
         <Starfield />
+        <div aria-hidden="true" className="film-grain" />
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>

@@ -356,6 +356,8 @@ test("theme still follows the system when storage is blocked", async ({ browser 
 });
 
 test("dark theme is accessible and has no horizontal overflow", async ({ browser }) => {
+  // dois tamanhos com axe completo: ~20 s e, com a máquina carregada, perto do limite padrão de 30 s
+  test.setTimeout(60_000);
   for (const width of [390, 1440]) {
     const context = await browser.newContext({
       colorScheme: "dark",
@@ -524,4 +526,40 @@ test("experience text is consistent with skills, certifications and the resume t
   expect(text).toMatch(/Contribuo com a automação E2E/);
   // empregos sobrepostos: meio período explícito
   expect(text).toMatch(/Jun 2022 – Ago 2025 · meio período/);
+});
+
+test("film grain covers the whole site without blocking clicks, in both themes, and stays out of print", async ({ browser }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("http://127.0.0.1:3108/");
+    const grain = page.locator(".film-grain");
+    await expect(grain).toHaveCount(1);
+    const css = await grain.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { position: s.position, events: s.pointerEvents, z: Number(s.zIndex), opacity: Number(s.opacity), image: s.backgroundImage, w: r.width, h: r.height };
+    });
+    expect(css.position).toBe("fixed");
+    expect(css.events).toBe("none"); // não intercepta clique, seleção nem foco
+    expect(css.z).toBeGreaterThan(50); // acima do cabeçalho fixo (z-50)
+    expect(css.opacity).toBeGreaterThan(0.15); // sutil, mas perceptível
+    expect(css.opacity).toBeLessThan(0.6); // e que não atrapalha a leitura (em 1:1, 0,85 já competia com o texto)
+    expect(css.image).toContain("/textures/grain.png");
+    expect([css.w, css.h]).toEqual([1440, 900]);
+    // o clique atravessa: no centro do botão do Hero, o elemento no topo é o link, não o granulado
+    const top = await page.evaluate(() => {
+      const a = document.querySelector('#hero a[href="#projects"]') as HTMLElement;
+      const r = a.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { isLink: !!el?.closest('a[href="#projects"]'), isGrain: !!el?.closest(".film-grain") };
+    });
+    expect(top).toEqual({ isLink: true, isGrain: false });
+    await page.emulateMedia({ media: "print" });
+    await expect(grain).toBeHidden();
+    await ctx.close();
+  }
+  const res = await (await browser.newContext()).request.get("http://127.0.0.1:3108/textures/grain.png");
+  expect(res.ok()).toBe(true);
+  expect((await res.body()).length).toBeLessThan(60_000); // textura leve
 });

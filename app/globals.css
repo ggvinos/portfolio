@@ -18,7 +18,8 @@
    --moon-bright  brilho da textura das luas (mais claras no escuro)
    --halo         opacidade do halo das luas estáticas do Hero
    --card         fundo sutil dos cartões do Sobre (só no escuro)
-   --img-dim      brilho das capturas de tela claras (menos ofuscante no escuro) */
+   --img-dim      brilho das capturas de tela claras (menos ofuscante no escuro)
+   --grain-opacity intensidade do granulado de filme sobre o site (ver .film-grain) */
 :root {
   color-scheme: light;
   --bg: #ffffff;
@@ -42,6 +43,7 @@
   --halo: 0;
   --card: transparent;
   --img-dim: 1;
+  --grain-opacity: 0.32;
 }
 
 :root[data-theme="dark"] {
@@ -67,6 +69,7 @@
   --halo: 1;
   --card: rgba(255, 255, 255, 0.035);
   --img-dim: 0.8;
+  --grain-opacity: 0.3;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -93,6 +96,7 @@
     --halo: 1;
     --card: rgba(255, 255, 255, 0.035);
     --img-dim: 0.8;
+    --grain-opacity: 0.3;
   }
 }
 
@@ -142,6 +146,25 @@ body {
 /* ── Text outline (hero title) ── */
 .text-edge-outline {
   -webkit-text-stroke: 1px rgba(var(--fg-rgb), 0.15);
+}
+
+/* Granulado de filme sobre o site inteiro. Textura ESTÁTICA (public/textures/grain.png,
+   gerada por scripts/gen-grain.py): pontos brancos e pretos translúcidos, então
+   vale nos dois temas sem clarear nem escurecer a página. Sem animação e sem
+   mix-blend-mode de propósito: os dois custam quadros (medido com as estrelas). */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background-image: url("/textures/grain.png");
+  background-size: 256px 256px;
+  opacity: var(--grain-opacity);
+}
+@media print, (forced-colors: active) {
+  .film-grain {
+    display: none;
+  }
 }
 
 /* Capturas de tela claras: no escuro, um pouco menos ofuscantes */
