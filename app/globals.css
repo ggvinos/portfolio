@@ -19,7 +19,8 @@
    --halo         opacidade do halo das luas estáticas do Hero
    --card         fundo sutil dos cartões do Sobre (só no escuro)
    --img-dim      brilho das capturas de tela claras (menos ofuscante no escuro)
-   --grain-opacity intensidade do granulado de filme sobre o site (ver .film-grain) */
+   --grain-opacity intensidade do granulado de filme sobre o site (ver .film-grain)
+   --ok-*         selo "disponível" do Contato: o único verde do site, fora do cinza puro */
 :root {
   color-scheme: light;
   --bg: #ffffff;
@@ -44,6 +45,10 @@
   --card: transparent;
   --img-dim: 1;
   --grain-opacity: 0.32;
+  --ok-bg: #ecfdf3;
+  --ok-border: #bbf0d1;
+  --ok-text: #14733f;
+  --ok-dot: #22a35a;
 }
 
 :root[data-theme="dark"] {
@@ -70,6 +75,10 @@
   --card: rgba(255, 255, 255, 0.035);
   --img-dim: 0.8;
   --grain-opacity: 0.3;
+  --ok-bg: rgba(34, 163, 90, 0.12);
+  --ok-border: rgba(74, 222, 128, 0.28);
+  --ok-text: #86efac;
+  --ok-dot: #4ade80;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -97,6 +106,10 @@
     --card: rgba(255, 255, 255, 0.035);
     --img-dim: 0.8;
     --grain-opacity: 0.3;
+    --ok-bg: rgba(34, 163, 90, 0.12);
+    --ok-border: rgba(74, 222, 128, 0.28);
+    --ok-text: #86efac;
+    --ok-dot: #4ade80;
   }
 }
 

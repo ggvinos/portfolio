@@ -563,3 +563,35 @@ test("film grain covers the whole site without blocking clicks, in both themes, 
   expect(res.ok()).toBe(true);
   expect((await res.body()).length).toBeLessThan(60_000); // textura leve
 });
+
+test("contact section: availability, actions, social chips and portrait card, in both languages", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#contact");
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("// CONTATO");
+  await expect(section.getByText("Disponível para colaborações")).toBeVisible();
+  await expect(section.getByText("Tem um desafio de QA, automação de testes")).toBeVisible();
+
+  const email = section.getByRole("link", { name: "Enviar E-mail", exact: true });
+  await expect(email).toHaveAttribute("href", /^mailto:/);
+  const cv = section.getByRole("link", { name: "Baixar CV", exact: true });
+  await expect(cv).toHaveAttribute("href", "/cv-vinicios-ferreira.pdf");
+  await expect(cv).toHaveAttribute("download", /.+/);
+
+  for (const [name, host] of [["GitHub", "github.com"], ["LinkedIn", "linkedin.com"], ["Behance", "behance.net"]] as const) {
+    const chip = section.getByRole("link", { name, exact: true });
+    await expect(chip).toHaveAttribute("href", new RegExp(host));
+    await expect(chip).toHaveAttribute("target", "_blank");
+    await expect(chip).toHaveAttribute("rel", /noopener/);
+  }
+  await expect(section.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", /^mailto:/);
+
+  // retrato em cartão, com o selo de cargo por cima
+  const portrait = section.getByRole("img", { name: /Retrato em preto e branco/ });
+  await expect(portrait).toBeVisible();
+  await expect(section.getByText("QA Specialist & Quality Engineer")).toBeVisible();
+
+  await page.getByRole("button", { name: "Switch to English" }).click();
+  await expect(section.getByText("Open to collaborations")).toBeVisible();
+  await expect(section.getByRole("link", { name: "Send Email", exact: true })).toBeVisible();
+  await expect(section.getByRole("link", { name: "Download CV", exact: true })).toBeVisible();
+});

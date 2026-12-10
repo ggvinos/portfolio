@@ -549,6 +549,9 @@ export const translations = {
       headline: "Open to connecting, collaborating or just talking about software quality.",
       cv_label: "Download CV",
       email_label: "Send Email",
+      status: "Open to collaborations",
+      body: "Have a QA or test automation challenge, or want to trade ideas? Get in touch or explore my work.",
+      badge: "QA Specialist & Quality Engineer",
     },
     footer: {
       copy: "© 2026 Vinicios Ferreira",
@@ -1105,7 +1108,10 @@ export const translations = {
       headline:
         "Aberto a conexões, colaborações ou só uma boa conversa sobre qualidade de software.",
       cv_label: "Baixar CV",
-      email_label: "Enviar Email",
+      email_label: "Enviar E-mail",
+      status: "Disponível para colaborações",
+      body: "Tem um desafio de QA, automação de testes ou quer trocar ideias? Entre em contato ou explore meu trabalho.",
+      badge: "QA Specialist & Quality Engineer",
     },
     footer: {
       copy: "© 2026 Vinicios Ferreira",
