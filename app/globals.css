@@ -180,6 +180,48 @@ body {
   }
 }
 
+/* Céu estrelado em movimento (AnimatedStars): o loop é CSS, em camada própria */
+@keyframes stars-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+.stars-layer {
+  animation: stars-rise linear infinite;
+  will-change: transform;
+}
+[data-stars-running="false"] .stars-layer {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stars-layer {
+    animation: none;
+  }
+}
+
+/* No Hero: partículas escuras no claro, céu animado no escuro (display: none
+   também faz o IntersectionObserver de cada um pausar o que está oculto) */
+.stars-dark-only {
+  display: none;
+}
+:root[data-theme="dark"] .stars-dark-only {
+  display: block;
+}
+:root[data-theme="dark"] .particles-layer {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .stars-dark-only {
+    display: block;
+  }
+  :root:not([data-theme]) .particles-layer {
+    display: none;
+  }
+}
+
 /* Capturas de tela claras: no escuro, um pouco menos ofuscantes */
 .theme-dim {
   filter: brightness(var(--img-dim));

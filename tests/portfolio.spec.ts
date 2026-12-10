@@ -608,3 +608,44 @@ test("about bio claims only what the timeline supports, in both languages", asyn
   await expect(bio).toContainText("I test permissions, concurrency and conversational AI flows");
   await expect(bio).not.toContainText(/front-end/i);
 });
+
+test("animated stars: Hero only in dark, faixa always, paused while scrolling, still under reduced motion", async ({ browser }) => {
+  const url = "http://127.0.0.1:3108/";
+  const layerY = (loc: import("@playwright/test").Locator) =>
+    loc.locator(".stars-layer").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+
+  const dark = await browser.newContext({ colorScheme: "dark", viewport: { width: 1440, height: 900 } });
+  const page = await dark.newPage();
+  await page.goto(url);
+  const hero = page.locator("#hero [data-animated-stars]");
+  await expect(hero).toBeVisible();
+  await expect(page.locator(".particles-layer")).toBeHidden(); // no escuro o céu animado substitui as partículas
+  await expect(hero.locator(".stars-layer")).toHaveCount(3);
+  await expect(hero).toHaveAttribute("data-stars-running", "true");
+  const y0 = await layerY(hero);
+  await page.waitForTimeout(800);
+  expect(await layerY(hero)).toBeLessThan(y0); // sobe
+  // pausa enquanto a página rola (custo medido na coreografia da lua) e retoma depois
+  await page.evaluate(() => window.scrollBy(0, 40));
+  await expect(hero).toHaveAttribute("data-stars-running", "false");
+  await expect(hero).toHaveAttribute("data-stars-running", "true");
+  // a faixa "princípio" também tem o céu (e fica pausada enquanto está fora da tela)
+  await expect(page.locator("#principio [data-animated-stars] .stars-layer")).toHaveCount(3);
+  await dark.close();
+
+  const light = await browser.newContext({ colorScheme: "light", viewport: { width: 1440, height: 900 } });
+  const lp = await light.newPage();
+  await lp.goto(url);
+  await expect(lp.locator("#hero [data-animated-stars]")).toBeHidden(); // claro: estrelas escuras em movimento viram poeira
+  await expect(lp.locator(".particles-layer")).toBeVisible();
+  await light.close();
+
+  const still = await browser.newContext({ colorScheme: "dark", reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+  const sp = await still.newPage();
+  await sp.goto(url);
+  const sh = sp.locator("#hero [data-animated-stars]");
+  await expect(sh).toBeVisible();
+  await expect(sh).toHaveAttribute("data-stars-running", "false");
+  expect(await sh.locator(".stars-layer").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await still.close();
+});

@@ -5,6 +5,7 @@ import { useMotionValue } from "motion/react";
 import { useLanguage } from "@/lib/context";
 import MoonSphere from "@/components/MoonSphere";
 import { FINAL_SPIN } from "@/components/MoonFinale";
+import AnimatedStars from "@/components/AnimatedStars";
 
 /**
  * Princípio de trabalho, numa faixa SEMPRE preta. A lua desta faixa é
@@ -16,14 +17,6 @@ import { FINAL_SPIN } from "@/components/MoonFinale";
  * nada de trecho "morto" fixo, um gesto da roda já leva para a seção seguinte.
  */
 
-// estrelas fixas (posições determinísticas, arredondadas para hidratar igual):
-// muitas e pequenas, poucas maiores, como na referência
-const STARS = Array.from({ length: 170 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
-  const q = (v: number) => Math.round(v * 100) / 100;
-  const big = r(3) < 0.13;
-  return { x: q(r(1) * 100), y: q(r(2) * 100), s: big ? 1.7 : q(0.5 + r(5) * 0.4), o: q(big ? 1 : 0.2 + r(4) * 0.5) };
-});
 // raio da lua da faixa (metade da largura do slot, por breakpoint, em --moon-r);
 // as estrelas não aparecem sobre ela. Em lg+ precisa bater com finalMoon.
 const MOON_R = "var(--moon-r)";
@@ -93,20 +86,15 @@ export default function Manifesto() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-[2] bg-[var(--bg-deep)]" />
 
       <div className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden py-24 [--moon-r:min(47vw,40svh)] lg:sticky lg:top-0 lg:h-screen lg:py-0 lg:[--moon-r:min(31vw,49.5vh)]">
-        {/* céu estrelado, atrás da lua */}
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          className="pointer-events-none absolute inset-0 h-full w-full"
+        {/* céu estrelado em movimento, atrás da lua (a máscara o apaga sobre ela) */}
+        <AnimatedStars
+          density={1.9}
+          className="absolute inset-0"
           style={{
             WebkitMaskImage: `radial-gradient(circle at 50% 52%, transparent 0, transparent ${MOON_R}, #000 calc(${MOON_R} + 2px))`,
             maskImage: `radial-gradient(circle at 50% 52%, transparent 0, transparent ${MOON_R}, #000 calc(${MOON_R} + 2px))`,
           }}
-        >
-          {STARS.map((st, i) => (
-            <circle key={i} cx={`${st.x}%`} cy={`${st.y}%`} r={st.s} fill="#fff" opacity={st.o} />
-          ))}
-        </svg>
+        />
 
         {/* lua estática da faixa: mesmo tamanho e centro que a MoonFinale usa na chegada */}
         <div
