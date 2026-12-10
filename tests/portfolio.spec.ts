@@ -626,9 +626,18 @@ test("animated stars: Hero only in dark, faixa always, paused while scrolling, s
   await page.waitForTimeout(800);
   expect(await layerY(hero)).toBeLessThan(y0); // sobe
   // pausa enquanto a página rola (custo medido na coreografia da lua) e retoma depois
-  await page.evaluate(() => window.scrollBy(0, 40));
-  await expect(hero).toHaveAttribute("data-stars-running", "false");
-  await expect(hero).toHaveAttribute("data-stars-running", "true");
+  // lê o atributo dentro do próprio evento de scroll: ele volta a "true" 160 ms depois,
+  // e sondar de fora (Playwright tenta em 0, 100, 250 ms...) pode perder a janela
+  const during = await page.evaluate(async () => {
+    const el = document.querySelector("#hero [data-animated-stars]") as HTMLElement;
+    const seen = new Promise<string>((res) =>
+      window.addEventListener("scroll", () => res(el.dataset.starsRunning ?? ""), { once: true }),
+    );
+    window.scrollBy(0, 40);
+    return seen;
+  });
+  expect(during).toBe("false");
+  await expect(hero).toHaveAttribute("data-stars-running", "true"); // e retoma depois de parar
   // a faixa "princípio" também tem o céu (e fica pausada enquanto está fora da tela)
   await expect(page.locator("#principio [data-animated-stars] .stars-layer")).toHaveCount(3);
   await dark.close();
