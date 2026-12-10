@@ -40,7 +40,7 @@ export const translations = {
       achievements: "ACHIEVEMENTS",
     },
     about: {
-      bio: "QA Engineer with a background in front-end development and UX. I automate critical flows, build quality tools and operate Acorde, my own live product.",
+      bio: "Quality engineer coming from Software Engineering and UX. I test permissions, concurrency and conversational AI flows, and I operate Acorde, my own live product.",
       differentials: [
         {
           label: "Cross-domain",
@@ -594,7 +594,7 @@ export const translations = {
       achievements: "CONQUISTAS",
     },
     about: {
-      bio: "QA Engineer com experiência em desenvolvimento front-end e UX. Automatizo fluxos críticos, construo ferramentas de qualidade e opero o Acorde, meu próprio produto no ar.",
+      bio: "Engenheiro de qualidade vindo de Engenharia de Software e UX. Testo permissões, concorrência e fluxos conversacionais com IA, e opero o Acorde, meu próprio produto no ar.",
       differentials: [
         {
           label: "Multidisciplinar",
