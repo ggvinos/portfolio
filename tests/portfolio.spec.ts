@@ -525,3 +525,16 @@ test("experience text is consistent with skills, certifications and the resume t
   // empregos sobrepostos: meio período explícito
   expect(text).toMatch(/Jun 2022 – Ago 2025 · meio período/);
 });
+
+test("about bio claims only what the timeline supports, in both languages", async ({ page }) => {
+  await page.goto("/");
+  const bio = page.locator("#about [data-bio-col] p");
+  await expect(bio).toContainText("Engenheiro de qualidade vindo de Engenharia de Software e UX");
+  await expect(bio).toContainText("Testo permissões, concorrência e fluxos conversacionais com IA");
+  // "front-end" saiu: a linha do tempo não mostra cargo de desenvolvimento
+  await expect(bio).not.toContainText(/front-end/i);
+  await page.getByRole("button", { name: "Switch to English" }).click();
+  await expect(bio).toContainText("Quality engineer coming from Software Engineering and UX");
+  await expect(bio).toContainText("I test permissions, concurrency and conversational AI flows");
+  await expect(bio).not.toContainText(/front-end/i);
+});
