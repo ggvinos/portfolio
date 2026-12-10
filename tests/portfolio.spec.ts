@@ -511,3 +511,17 @@ test("share image is a light 1200x630 JPEG and the page points to it", async ({ 
   const meta = await sharp(body).metadata();
   expect([meta.width, meta.height]).toEqual([1200, 630]);
 });
+
+test("experience text is consistent with skills, certifications and the resume tone", async ({ page }) => {
+  await page.goto("/");
+  const text = (await page.locator("#experience").textContent()) ?? "";
+  // Appium está em "Em estudo": a experiência não pode afirmar uso
+  expect(text).not.toMatch(/Appium/);
+  // CTFL ainda não é certificação dele (prova prevista para 2027)
+  expect(text).not.toMatch(/CTFL/);
+  expect(text).toMatch(/alinhada ao ISTQB/);
+  // autoria: contribui com a suíte E2E, não a construiu sozinho
+  expect(text).toMatch(/Contribuo com a automação E2E/);
+  // empregos sobrepostos: meio período explícito
+  expect(text).toMatch(/Jun 2022 – Ago 2025 · meio período/);
+});

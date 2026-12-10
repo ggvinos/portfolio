@@ -210,19 +210,19 @@ export const translations = {
         role: "QA Engineer",
         period: "Dec 2025 – present",
         description:
-          "QA in a HealthTech company (Web, Mobile, REST APIs and AI conversational flows). End-to-end validation of critical patient-journey flows with manual, exploratory and API (Postman) testing, SQL and log analysis to isolate root cause. E2E automation in Cypress and TypeScript with Page Objects, running in GitLab CI with Docker. Redesigned the delivery-maturity metric in Jira with bugs weighted by severity (S0 to S4, ISTQB/CTFL). Built an internal Jira dashboard supporting release go/no-go and a Python server that simulates ERP APIs for integration testing.",
+          "QA in a HealthTech company (Web, Mobile, REST APIs and AI conversational flows). End-to-end validation of critical patient-journey flows with manual, exploratory and API (Postman) testing, SQL and log analysis to isolate root cause. Contributing to the E2E automation in Cypress and TypeScript (Page Objects), running in GitLab CI with Docker. Redesigned the delivery-maturity metric in Jira with bugs weighted by severity (S0 to S4, aligned with ISTQB). Built an internal Jira dashboard supporting release go/no-go and a Python server that simulates ERP APIs for integration testing.",
       },
       {
         company: "Pipoca Ágil",
         role: "QA Engineer",
         period: "Feb 2025 – Oct 2025",
         description:
-          "Volunteer QA in an open-source agile environment. Cypress E2E automation, Postman API testing and Appium mobile testing. Jira documentation, with a focus on regression, usability and accessibility.",
+          "Volunteer QA in an open-source agile environment. Cypress E2E automation and Postman API testing. Jira documentation, with a focus on regression, usability and accessibility.",
       },
       {
         company: "CTC Tech",
         role: "BackOffice Analyst",
-        period: "Jun 2022 – Aug 2025",
+        period: "Jun 2022 – Aug 2025 · part-time",
         description:
           "Worked in N1 support at the Ministry of Health, at CNJ and as a BackOffice Analyst. Incident management and validation in critical systems, with a focus on SLAs, documentation and user communication.",
       },
@@ -769,19 +769,19 @@ export const translations = {
         role: "QA Engineer",
         period: "Dez 2025 – presente",
         description:
-          "QA em HealthTech (Web, Mobile, APIs REST e fluxos conversacionais com IA). Validação ponta a ponta de fluxos críticos da jornada do paciente com testes manuais, exploratórios e de API (Postman), SQL e análise de logs para isolar a causa raiz. Automação E2E em Cypress e TypeScript com Page Objects, executada em GitLab CI com Docker. Redesenho no Jira da métrica de maturidade de entrega com bugs ponderados por severidade (S0 a S4, ISTQB/CTFL). Criação de dashboard interno no Jira para o go/no-go de releases e de um servidor em Python que simula APIs de ERPs para testes de integração.",
+          "QA em HealthTech (Web, Mobile, APIs REST e fluxos conversacionais com IA). Validação ponta a ponta de fluxos críticos da jornada do paciente com testes manuais, exploratórios e de API (Postman), SQL e análise de logs para isolar a causa raiz. Contribuo com a automação E2E em Cypress e TypeScript (Page Objects), executada em GitLab CI com Docker. Redesenho no Jira da métrica de maturidade de entrega com bugs ponderados por severidade (S0 a S4, alinhada ao ISTQB). Criação de dashboard interno no Jira para o go/no-go de releases e de um servidor em Python que simula APIs de ERPs para testes de integração.",
       },
       {
         company: "Pipoca Ágil",
         role: "QA Engineer",
         period: "Fev 2025 – Out 2025",
         description:
-          "QA voluntário em ambiente ágil open source. Automação E2E com Cypress, testes de API com Postman e testes mobile com Appium. Documentação no Jira, com foco em regressão, usabilidade e acessibilidade.",
+          "QA voluntário em ambiente ágil open source. Automação E2E com Cypress e testes de API com Postman. Documentação no Jira, com foco em regressão, usabilidade e acessibilidade.",
       },
       {
         company: "CTC Tech",
         role: "Analista BackOffice",
-        period: "Jun 2022 – Ago 2025",
+        period: "Jun 2022 – Ago 2025 · meio período",
         description:
           "Atuação em suporte N1 no Ministério da Saúde, no CNJ e como Analista BackOffice. Gestão e validação de incidentes em sistemas críticos, com atenção a SLAs, documentação e comunicação com usuários.",
       },
