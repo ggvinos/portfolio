@@ -448,6 +448,33 @@ test("moon handoff at About is seamless under a fast guided scroll", async ({ pa
   expect.soft(r.gap, "lacuna entre as duas luas na troca").toBeLessThanOrEqual(16);
 });
 
+test("nav link and #about URL land on the About stop with the moon clear of the text", async ({ page }) => {
+  for (const [w, h] of [[1440, 900], [1893, 908]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const how of ["click", "url"] as const) {
+      if (how === "click") {
+        await page.goto("/");
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForTimeout(1500);
+        await page.getByRole("navigation").getByRole("link", { name: /^(Sobre|About)$/ }).first().click();
+      } else {
+        await page.goto("about:blank"); // evita navegação só de hash na mesma página
+        await page.goto("/#about");
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      }
+      await page.waitForTimeout(2500);
+      const r = await page.evaluate(() => {
+        const bio = document.querySelector("#about [data-bio-col] p")!.getBoundingClientRect();
+        const moon = document.querySelector("[data-scroll-moon] [data-moon-surface]")!.getBoundingClientRect();
+        const overlap = !(moon.top >= bio.bottom - 1 || moon.bottom <= bio.top || moon.left >= bio.right || moon.right <= bio.left);
+        return { overlap, bioBottom: bio.bottom, moonTop: moon.top, y: window.scrollY };
+      });
+      expect(r.y, `${how} ${w}: não rolou`).toBeGreaterThan(300);
+      expect(r.overlap, `${how} ${w}: lua sobre o texto (${JSON.stringify(r)})`).toBe(false);
+    }
+  }
+});
+
 test("hero shows the Earth top-right from md up, in both themes, and hides it on phones", async ({ browser }) => {
   for (const scheme of ["light", "dark"] as const) {
     const wide = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });

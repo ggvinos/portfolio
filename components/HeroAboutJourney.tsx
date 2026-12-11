@@ -273,6 +273,43 @@ export default function HeroAboutJourney({
   );
   useGuidedScroll(guidedZones, finaleOn);
 
+  // O link "Sobre" (e #about na URL) cairia no topo da seção, antes de a lua
+  // assentar: ela ficaria por cima do texto. Leva à mesma parada da roda.
+  const aboutStopRef = useRef(aboutStopPx);
+  useEffect(() => {
+    aboutStopRef.current = aboutStopPx;
+  }, [aboutStopPx]);
+  useEffect(() => {
+    if (!finaleOn) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a");
+      if (!a || a.getAttribute("href") !== "#about") return;
+      e.preventDefault();
+      history.pushState(null, "", "#about");
+      window.scrollTo({ top: aboutStopRef.current, behavior: "smooth" });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [finaleOn]);
+  // #about na URL: o navegador salta para o topo da seção antes das medidas
+  // (fontes, alturas) assentarem; corrige uma vez, quando elas estabilizam
+  useEffect(() => {
+    if (!finaleOn || window.location.hash !== "#about") return;
+    let timer = 0;
+    let cancelled = false;
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
+      timer = window.setTimeout(() => {
+        window.scrollTo({ top: aboutStopRef.current, behavior: "instant" });
+      }, 400);
+    });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [finaleOn]);
+
   // scroll suavizado só para a segunda metade: a roda do mouse anda em degraus
   // de ~100px e, sem mola, a lua grande pulava junto (parecia travada)
   const smoothY = useSpring(scrollY, { stiffness: 210, damping: 34, mass: 0.6 });
